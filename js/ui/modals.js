@@ -21,6 +21,8 @@ function openNewCampaign(){
           <button class="secondary-btn" data-close>×</button>
         </div>
         <div class="modal-body">
+          <div class="section-title">ПРОТОКОЛ СЛУЖБЫ</div>
+          <label class="form-row"><span>РЕЖИМ КАМПАНИИ</span><select id="campaignRuleset"><option value="standard">Стандартная служба — базовый баланс</option><option value="veteran">Ветеранская служба — +1 к сложности всех проверок</option><option value="penitent">Покаянный поход — ускоренный расход снабжения</option></select></label>
           <div class="creation-tabs">
             <button class="creation-tab active" data-tab="presets">ПОДГОТОВЛЕННЫЕ ДОСЬЕ</button>
             <button class="creation-tab" data-tab="custom">СОСТАВИТЬ ДОСЬЕ</button>
@@ -94,6 +96,7 @@ function openNewCampaign(){
     root.querySelector("#customPanel").style.display = presets ? "none" : "block";
   });
 
+  const selectedRuleset = () => root.querySelector("#campaignRuleset")?.value || "standard";
   root.querySelectorAll("[data-preset]").forEach(card => card.onclick = () => {
   const p = CHARACTER_PRESETS[card.dataset.preset];
   const character = createCharacter({
@@ -110,7 +113,7 @@ function openNewCampaign(){
     relations: p.relations,
     weakness: p.weakness
   });
-  startCampaign(character, false);
+  startCampaign(character, false, selectedRuleset());
   root.innerHTML = "";
   renderAll();
 });
@@ -127,7 +130,7 @@ function openNewCampaign(){
   root.querySelector("#createCharacter").onclick = () => {
     const name = root.querySelector("#charName").value.trim() || "Безымянный";
     const backstory = root.querySelector("#backstory").value.trim();
-    startCampaign(createCharacter({name, classId: selected, backstory}), true);
+    startCampaign(createCharacter({name, classId: selected, backstory}), true, selectedRuleset());
     root.innerHTML = "";
     renderAll();
   };

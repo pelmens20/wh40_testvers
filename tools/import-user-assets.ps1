@@ -4,9 +4,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $TargetRoot = Join-Path $ProjectRoot 'assets'
+if (-not (Test-Path -LiteralPath $TargetRoot -PathType Container)) { New-Item -ItemType Directory -Path $TargetRoot -Force | Out-Null }
 $InventoryPath = Join-Path $ProjectRoot 'tools\assets-inventory.json'
 $AvailabilityPath = Join-Path $ProjectRoot 'js\content\assets-availability.js'
-$ReportPath = Join-Path $ProjectRoot 'ASSET_IMPORT_REPORT.txt'
+$ReportDir = Join-Path $ProjectRoot 'docs\reports'
+if (-not (Test-Path -LiteralPath $ReportDir)) { New-Item -ItemType Directory -Path $ReportDir -Force | Out-Null }
+$ReportPath = Join-Path $ReportDir 'ASSET_IMPORT_REPORT.txt'
 $inventory = Get-Content -LiteralPath $InventoryPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $sourceExists = Test-Path -LiteralPath $SourcePath -PathType Container
 $copied = 0

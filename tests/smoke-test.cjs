@@ -176,7 +176,7 @@ test('combat UI shows compatible typed reserve instead of disabling reload for e
 test('campaign effects survive save/load and new state carries appliedEffectIds', () => {
   run('resetWorld(); GAME.character=createCharacter({name:"Миграция эффектов",classId:"inquisitor"}); applyEffects({credits:7},"test:save-roundtrip"); const payload=serializeGame(); const roundtripLoaded=prepareLoadedState(payload); loadedEffects=roundtripLoaded.world.appliedEffectIds');
   assert.equal(run('loadedEffects["test:save-roundtrip"]'), true);
-  assert.equal(run('SAVE_VERSION'), 13);
+  assert.equal(run('SAVE_VERSION'), 14);
 });
 
 test('all ready-made character presets point to known classes', () => {
@@ -305,7 +305,7 @@ test('manual archive slot recovers a validated backup after primary corruption',
 });
 
 test('manual slot serialisation validates before writing and archive release increments the save schema', () => {
-  assert.equal(run('SAVE_VERSION'), 13);
+  assert.equal(run('SAVE_VERSION'), 14);
   const source = fs.readFileSync(path.join(root,'js/ui/save-slots.js'),'utf8');
   assert.ok(source.includes('prepareLoadedState(JSON.parse(payload))'));
   assert.ok(source.includes('SAVE_SLOT_BACKUP_PREFIX'));
@@ -410,7 +410,7 @@ test('exportGame creates a downloadable JSON with the supported save envelope', 
   assert.equal(download.blobType, 'application/json;charset=utf-8');
   const payload = JSON.parse(download.blobText);
   assert.equal(payload.format, 'wh40k-solo-rpg-save');
-  assert.equal(payload.version, 13);
+  assert.equal(payload.version, 14);
   assert.equal(payload.state.character.name, 'Экспортный герой');
 });
 
@@ -2183,7 +2183,7 @@ test('world and faction reactions persist after saving and loading old/new schem
   run('GAME.started=true; GAME.character=createCharacter({name:"Следователь",classId:"inquisitor"}); resetWorld(); initNPCs(); initContinuity(); setFlag("gateAbandoned",true); const serialized=serializeGame(); const loaded=prepareLoadedState(serialized);');
   assert.equal(run('loaded.world.continuity.districts.catacombs.warpRisk'), 78);
   assert.equal(run('loaded.world.continuity.factionStanding.Chaos'), 4);
-  assert.equal(run('loaded.meta.version'), 13);
+  assert.equal(run('loaded.meta.version'), 14);
 });
 
 test('legacy save without continuity state migrates conservatively and preserves existing flags', () => {
@@ -2294,7 +2294,7 @@ test('class-gated options in every new chapter are visible only to the matching 
 });
 
 
-test('Release 2.3 main-menu emblem is an SVG centered in a square frame on desktop and mobile', () => {
+test('Imperial Gothic main-menu emblem is an SVG centered in a square frame on desktop and mobile', () => {
   const render = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8');
   const styles = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'css/style-release-1-5.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'css/style-release-2-2.css'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -2302,9 +2302,23 @@ test('Release 2.3 main-menu emblem is an SVG centered in a square frame on deskt
   assert.match(html, /class="boot-sigil-frame"/);
   assert.match(styles, /\.boot-sigil-frame\s*\{[^}]*width:\s*88px\s*;\s*height:\s*88px/s);
   assert.match(styles, /@media\s*\(max-width:\s*600px\)[\s\S]*?\.boot-sigil-frame\s*\{[^}]*width:\s*72px\s*;\s*height:\s*72px/s);
-  assert.match(html, /Релиз 2\.3/);
+  assert.match(html, /Dynamic Campaign 6\.0/);
   assert.match(render, /function renderImperialCross/);
   assert.match(styles, /\.boot-sigil-frame \.imperial-cross\.boot-sigil/);
+});
+
+test('New Game+ is gated by the completed campaign archive', () => {
+  run('localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY);');
+  assert.equal(run('hasCompletedCampaignArchive()'), false, 'unfinished archive must not unlock New Game+');
+  run('localStorage.setItem(SAVE_KEY, JSON.stringify({format:"wh40k-solo-rpg-save",version:14,state:{world:{flags:{wh15Completed:true}},character:{classId:"inquisitor"}}}));');
+  assert.equal(run('hasCompletedCampaignArchive()'), true, 'completed Chapter XV archive must unlock New Game+');
+  run('localStorage.setItem(SAVE_KEY, JSON.stringify({state:{world:{flags:{wh15Completed:false}},character:{classId:"inquisitor"}}})); localStorage.setItem(SAVE_BACKUP_KEY, JSON.stringify({state:{world:{flags:{wh15Completed:true}},character:{classId:"inquisitor"}}}));');
+  assert.equal(run('hasCompletedCampaignArchive()'), false, 'a valid unfinished primary save must take precedence over an older completed backup');
+  run('localStorage.setItem(SAVE_KEY, "{broken");');
+  assert.equal(run('hasCompletedCampaignArchive()'), true, 'completed backup should unlock New Game+ when primary save is corrupt');
+  const render = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8');
+  assert.match(render, /data-action="new-game-plus"/);
+  assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /startNewGamePlusFromArchive/);
 });
 
 test('tutorial is wired into the local entrypoint and can be skipped or opened again', () => {
@@ -2321,7 +2335,7 @@ test('tutorial is wired into the local entrypoint and can be skipped or opened a
 
 test('save files have explicit format metadata and backup-aware import/export actions', () => {
   assert.equal(run('serializeGame().format'), 'wh40k-solo-rpg-save');
-  assert.equal(run('serializeGame().version'), 13);
+  assert.equal(run('serializeGame().version'), 14);
   assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /function downloadSaveJson/);
   assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /SAVE_BACKUP_KEY/);
   assert.match(fs.readFileSync(path.join(root, 'js/ui/panels.js'), 'utf8'), /Импортировать архив/);

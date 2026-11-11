@@ -1,0 +1,14 @@
+WARHAMMER 40,000 вЂ” ASSET IMPORT REPORT
+Source folder available: False
+Source path: D:\game\wh40_testvers\assets
+Files in expected inventory: 126
+Images expected: 121
+Audio files expected: 5
+Media files currently available in release folder: 126
+Expected inventory files currently available: 126
+Expected files missing: 0
+Files copied from source folder: 0
+Assets already in target source folder: 0
+
+Missing expected paths:
+ - none

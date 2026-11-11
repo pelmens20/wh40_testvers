@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const ps = fs.readFileSync(path.join(root, 'tools/import-user-assets.ps1'), 'utf8');
 const bat = fs.readFileSync(path.join(root, 'start_game.bat'), 'utf8');
-const manual = fs.readFileSync(path.join(root, 'IMPORT_ASSETS.bat'), 'utf8');
+const manual = fs.readFileSync(path.join(root, 'tools', 'IMPORT_ASSETS.bat'), 'utf8');
 const inventory = JSON.parse(fs.readFileSync(path.join(root, 'tools/assets-inventory.json'), 'utf8'));
 assert.match(ps, /SourcePath\s*=\s*'D:\\game\\wh40_testvers\\assets'/i, 'Windows user asset folder is configured as the importer default');
 assert.match(ps, /ConvertFrom-Json/, 'importer reads the shared 126-resource inventory');

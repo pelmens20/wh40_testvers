@@ -59,6 +59,9 @@ const classes=['inquisitor','guardsman','spaceMarine'];
       assert.ok(stamp && stamp.textContent.includes(cls==='spaceMarine'?'КАРАУЛА СМЕРТИ':cls==='guardsman'?'ГВАРДЕЙЦА':'ИНКВИЗИЦИИ'),`role stamp wrong for ${chapter}/${cls}`);
       const lens=overlay.querySelector('.cutscene-class-lens');
       assert.ok(lens,`class lens missing for ${chapter}/${cls}`);
+      assert.equal(overlay.children.some(c=>String(c.className).includes('speed')),false,`speed control must not exist for ${chapter}/${cls}`);
+      const shotHud=overlay.children.find(c=>c.className==='cutscene-shot-hud');
+      assert.ok(shotHud && shotHud.children.length===2,`shot HUD missing for ${chapter}/${cls}`);
       const skip=overlay.children.find(c=>c.className==='cutscene-skip');
       assert.ok(skip && typeof skip.onclick==='function');
       skip.click();
@@ -79,6 +82,9 @@ const classes=['inquisitor','guardsman','spaceMarine'];
     assert.equal(await promise,'skipped');
     passed++;
   }
+  // The cutscene exposes no speed-up control; only skip/replay remain.
+  assert.equal(fs.readFileSync(path.join(root,'js/ui/cutscenes.js'),'utf8').includes('УСКОРИТЬ ТЕКСТ'),false);
+  assert.equal(fs.readFileSync(path.join(root,'js/ui/cutscenes.js'),'utf8').includes('fastMode'),false);
   // Keyboard skip path must settle and release the listener.
   run(`GAME.character.classId='guardsman'`);
   const keyboardPromise=run(`playChapterCutscene('rightToMemory')`);
@@ -106,6 +112,17 @@ const classes=['inquisitor','guardsman','spaceMarine'];
   assert.ok(document.getElementById('chapterCutscene'));
   assert.equal(await autoPromise,'finished');
   assert.equal(document.getElementById('chapterCutscene'),null);
+  assert.equal(listeners.get('keydown')?.size||0,0);
+  const replayButton=document.getElementById('replayCutsceneButton');
+  assert.ok(replayButton && typeof replayButton.onclick==='function','replay control missing after scene completion');
+  replayButton.click();
+  const replayOverlay=document.getElementById('chapterCutscene');
+  assert.ok(replayOverlay,'replay button did not reopen the last scene');
+  replayOverlay.children.find(c=>c.className==='cutscene-skip').click();
+  await new Promise(resolve=>setTimeout(resolve,300));
+  assert.equal(document.getElementById('chapterCutscene'),null,'replayed scene overlay leaked');
+  assert.ok(document.getElementById('replayCutsceneButton'),'replay control should remain available after replay');
+  assert.equal(document.body.children.filter(x=>x.id==='replayCutsceneButton').length,1,'duplicate replay controls leaked');
   assert.equal(listeners.get('keydown')?.size||0,0);
   passed++;
   console.log(`Cutscene stress: ${passed} scenarios passed; 0 leaked overlays; 0 leaked keyboard listeners.`);

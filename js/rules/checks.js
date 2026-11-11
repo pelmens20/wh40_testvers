@@ -59,6 +59,11 @@ function checkStat(stat, dc, opts = {}){
     if(doctrineBonus){ bonus += doctrineBonus; notes.push(`Полевые доктрины: ${doctrineBonus > 0 ? "+" : ""}${doctrineBonus}`); }
   }
 
+  if(typeof getFieldCheckModifier === "function"){
+    const field = getFieldCheckModifier(stat);
+    if(field && field.bonus){ bonus += field.bonus; notes.push(...field.notes); }
+  }
+
   // Контекстные преимущества классов и состояние операции.
   // Бонусы малы, ограничены тематическими проверками и видимы в расшифровке броска.
   if(typeof campaignDirectorCheckModifiers === "function"){

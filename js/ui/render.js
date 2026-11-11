@@ -13,13 +13,14 @@ function statMod(c,key){ const m = modifier(c.stats[key]); return m >= 0 ? `+${m
 function pct(a,b){ return b <= 0 ? 0 : Math.max(0, Math.min(100, (a/b) * 100)); }
 
 function renderApp(){
-  if(!GAME.started){ if(GAME._assetArchiveStandalone){ renderAssetArchiveStandalone(); return; } renderStart(); return; }
+  if(!GAME.started){ if(GAME._assetArchiveStandalone){ renderAssetArchiveStandalone(); return; } if(GAME._settingsStandalone){ renderSettingsStandalone(); return; } if(GAME._helpStandalone){ renderHelpStandalone(); return; } renderStart(); return; }
   const c = GAME.character;
   // Class-specific visual treatment: the operative's role changes the interface accent,
   // not the meaning of faction insignia. This is a UI theme, not a claim of official heraldry.
   if(document.body && c && c.classId) document.body.dataset.operativeClass = c.classId;
   // Recalculate level-gated class doctrine points on every render, including immediately after XP.
   if(typeof initializeExpansionSystems === "function") initializeExpansionSystems();
+  if(typeof initSectorCommand === "function") initSectorCommand();
   // Живой фон по тревоге
   if(typeof GAME.world.heat === "number"){
   const body = document.body;
@@ -152,7 +153,7 @@ function renderPortraitFull(presetId, fallbackIcon, pulse = false, classId = nul
       : classId === "spaceMarine" ? "Запечатанный сектор" : "Архив";
     const backdrop = get("backgrounds", backdropKey) || "assets/backgrounds/temple.jpg";
     return `
-      <div class="portrait portrait-art-fallback ${pulse ? "pulse" : ""}" style="--portrait-backdrop:url('../${esc(backdrop)}')">
+      <div class="portrait portrait-art-fallback ${pulse ? "pulse" : ""}" style="--portrait-backdrop:url('${esc(backdrop)}')">
         <span class="portrait-ripple"></span>
         <span class="portrait-corner tl"></span>
         <span class="portrait-corner tr"></span>
@@ -261,7 +262,12 @@ function renderMain(){
       case "development": content = typeof renderDevelopmentPanel === "function" ? renderDevelopmentPanel() : ""; break;
       case "squad":       content = typeof renderSquadPanel === "function" ? renderSquadPanel() : ""; break;
       case "operations":  content = typeof renderOperationsPanel === "function" ? renderOperationsPanel() : ""; break;
+      case "sector":      content = typeof renderSectorCommandPanel === "function" ? renderSectorCommandPanel() : ""; break;
+      case "warroom":    content = typeof renderWarCouncilPanel === "function" ? renderWarCouncilPanel() : ""; break;
+      case "frontier":    content = typeof renderImperialFrontierPanel === "function" ? renderImperialFrontierPanel() : ""; break;
+      case "services":    content = typeof renderImperialServicesPanel === "function" ? renderImperialServicesPanel() : ""; break;
       case "armory":      content = typeof renderArmoryPanel === "function" ? renderArmoryPanel() : ""; break;
+      case "chronicle":   content = typeof renderCampaignChronicle === "function" ? renderCampaignChronicle() : ""; break;
       case "editor":      content = typeof renderCampaignWorkshop === "function" ? renderCampaignWorkshop() : ""; break;
       default:            content = renderStory();
     }
@@ -398,6 +404,7 @@ function renderCombat(){
         <span>РАУНД ${co.round} · ${WEAPON_CATEGORIES[co.weaponSlot]}</span>
       </div>
       <div class="panel-body">
+        <div class="combat-command-strip"><span class="combat-live-indicator">БОЕВОЙ КАНАЛ АКТИВЕН</span><span>ПРОТИВНИКОВ: ${co.enemies.filter(e => e.hp > 0).length}</span><span>ПОЗИЦИЯ: ${co.inCover ? 'УКРЫТИЕ' : co.defending ? 'ОБОРОНА' : 'ОТКРЫТАЯ'}</span><span>ТАКТИКА: ${co.aimed ? 'ПРИЦЕЛИВАНИЕ' : 'СТАНДАРТНАЯ'}</span></div>${typeof getFrontierCondition === "function" ? (()=>{const fc=getFrontierCondition();return `<div class="frontier-combat-condition"><b>${fc.icon} УСЛОВИЯ ПОЛЯ БОЯ: ${esc(fc.name.toUpperCase())}</b><span>${esc(fc.desc)}${co.weaponSlot === "ranged" && fc.ranged<0 ? ` · Стрельба: ${fc.ranged}` : ""}</span></div>`})() : ""}
         <div class="combat-player">
           <div class="combat-header">
             ${renderClassIcon(c.classId, c.icon, 48)}
@@ -417,7 +424,7 @@ function renderCombat(){
             const blurred = !e.identified && !e.nameRevealed;
             const active = i === co.targetIndex;
             return `
-              <div class="enemy-card ${dead ? "dead" : ""} ${active ? "active" : ""}" data-target="${i}">
+              <div class="enemy-card ${dead ? "dead" : ""} ${active ? "active" : ""}" data-target="${i}" role="button" tabindex="${dead ? '-1' : '0'}" aria-pressed="${active ? 'true' : 'false'}" aria-label="${dead ? 'Противник устранён' : `Выбрать цель ${i+1}: ${blurred ? 'неизвестная угроза' : esc(e.name)}`}">
                 <div class="combat-header">
                   ${renderEnemyAvatar(e.type, "☠", 48, blurred)}
                   <div class="combat-name ${blurred ? "enemy-unknown" : ""}">
@@ -439,6 +446,7 @@ function renderCombat(){
                     </div>` : ""}
                   ${e.identified && e.tactics ? `
                     <div class="enemy-tactics"><b>ТАКТИКА: ${esc(e.tactics.title)}</b><span>${esc(e.tactics.description)}</span></div>` : ""}
+                  ${e.identified && Number.isFinite(e.morale) ? `<div class="enemy-morale"><span>БОЕВОЙ ДУХ</span><b>${e.morale<=25?"НАДЛОМЛЕН":e.morale<=55?"КОЛЕБЛЕТСЯ":"ДЕРЖИТСЯ"}</b><i><em style="width:${Math.max(0,Math.min(100,e.morale))}%"></em></i></div>` : ""}
                 ` : ""}
               </div>
             `;
@@ -450,8 +458,20 @@ function renderCombat(){
   <button class="secondary-btn" data-combat="analyze">ИЗУЧИТЬ</button>
   <button class="secondary-btn" data-combat="aim">ПРИЦЕЛИТЬСЯ</button>
   <button class="secondary-btn" data-combat="cover">ЗАНЯТЬ УКРЫТИЕ</button>
+  <button class="secondary-btn" data-combat="suppress" ${co.weaponSlot !== "ranged" || !(c.ammo?.[getCurrentWeapon("ranged")?.ammoType] > 0) ? "disabled" : ""}>ПОДАВИТЬ ОГНЁМ</button>
   <button class="secondary-btn" data-combat="defend">ЗАЩИЩАТЬСЯ</button>
   <button class="secondary-btn" data-combat="flee">ОТСТУПИТЬ</button>
+</div>
+<div class="frontier-tactical-block">
+  <div class="frontier-tactical-label">ЗОНА ПРИЦЕЛИВАНИЯ · ${esc((FRONTIER_HIT_ZONES[co.targetZone||"torso"]||FRONTIER_HIT_ZONES.torso).label.toUpperCase())}</div>
+  <div class="combat-buttons">
+    ${Object.values(FRONTIER_HIT_ZONES).map(z=>`<button class="secondary-btn ${co.targetZone===z.id?"slot-active":""}" data-hit-zone="${z.id}" title="${esc(z.desc)}">${esc(z.label.toUpperCase())}</button>`).join("")}
+  </div>
+  <div class="frontier-tactical-label">ПРИКАЗ СПУТНИКУ · ${esc((FRONTIER_COMPANION_ORDERS[co.companionOrder||"balanced"]||FRONTIER_COMPANION_ORDERS.balanced).label.toUpperCase())}</div>
+  <div class="combat-buttons">
+    ${Object.values(FRONTIER_COMPANION_ORDERS).map(o=>`<button class="secondary-btn ${co.companionOrder===o.id?"slot-active":""}" data-companion-order="${o.id}" ${!(activeCompanions().some(x=>!x.utility))?"disabled":""} title="${esc(o.desc)}">${esc(o.label.toUpperCase())}</button>`).join("")}
+  </div>
+  <div class="frontier-tactical-note">Приказ передаётся один раз за раунд. Зоны попадания меняют сложность и эффект атаки; бронепробитие зависит от оружия.</div>
 </div>
 <div class="combat-buttons" style="margin-top:6px">
 <button class="secondary-btn" data-combat="reload"
@@ -525,40 +545,109 @@ function addRoll(text, cls = "entry-roll"){ addStory(text, cls, "🎲 БРОСО
    ============================================================ */
 function renderStart(){
   document.body.classList.remove("view-story", "show-right-panel");
+  document.body.removeAttribute("data-operative-class");
   const bootArt = (typeof getAsset === "function" && getAsset("branding", "boot")) || (typeof getAsset === "function" && getAsset("backgrounds", "Храм")) || "assets/backgrounds/temple-user.png";
   const logoArt = typeof getAsset === "function" ? getAsset("branding", "logo") : null;
   const sealArt = typeof getAsset === "function" ? getAsset("branding", "seal") : null;
   GAME._assetArchiveStandalone = false;
+  GAME._settingsStandalone = false;
+  GAME._helpStandalone = false;
+  let hasSave = false;
+  try { hasSave = !!(typeof SAVE_KEY !== "undefined" && localStorage.getItem(SAVE_KEY)); } catch (_) {}
+  const soundOn = typeof getSetting === "function" ? !!getSetting("soundMaster") : true;
+  const hasNewGamePlus = typeof hasCompletedCampaignArchive === "function" && hasCompletedCampaignArchive();
   document.getElementById("app").innerHTML = `
-    <main class="boot-screen boot-screen-menu" style="--boot-art:url('../${esc(bootArt)}')">
-      ${logoArt ? `<img class="boot-brand-watermark" src="${esc(logoArt)}" alt="" aria-hidden="true">` : ""}
-      <div class="boot-sigil-frame" aria-label="Имперская печать">${renderImperialCross("boot-sigil")}</div>
-      <div class="boot-title">КАНЦЕЛЯРИЯ ИМПЕРСКОЙ ОПЕРАЦИИ</div>
-      <div class="boot-sub">ИМПЕРСКИЙ АРХИВ // СЕКТОР IX // 41-е ТЫСЯЧЕЛЕТИЕ</div>
-      <div class="boot-line"></div>
-      <div class="boot-hint">
-        Локальная сюжетная кампания во мрачном далёком будущем. Приказы определяют ход расследования; архив сохраняет решения, улики, состояние отряда и последствия действий. Игра работает локально и не требует нейросети или подключения к игровой службе.
-      </div>
-      <nav class="boot-actions" aria-label="Главное меню">
-        <button class="danger-btn" data-action="new">НАЧАТЬ КАМПАНИЮ</button>
-        <button class="secondary-btn" data-action="load">ВОССТАНОВИТЬ ЗАПИСЬ</button>
-        <button class="secondary-btn" data-action="import">ИМПОРТИРОВАТЬ АРХИВ</button>
-        <button class="secondary-btn" data-action="export">ЭКСПОРТ АРХИВА</button>
-        <button class="secondary-btn" data-action="lore">ВВЕДЕНИЕ В WARHAMMER 40,000</button>
-        <button class="secondary-btn" data-action="assets">АРХИВ ИЗОБРАЖЕНИЙ И ЗВУКА</button>
-        <button class="secondary-btn" data-action="slots">СЛОТЫ СОХРАНЕНИЯ</button>
+    <main class="boot-screen boot-screen-menu imperial-start" style="--boot-art:url('${esc(bootArt)}')">
+      <div class="imperial-menu-frame" aria-hidden="true"><span></span><span></span></div>
+      <header class="imperial-masthead">
+        <div class="imperial-masthead-brand">
+          ${logoArt ? `<img class="boot-brand-watermark" src="${esc(logoArt)}" alt="" aria-hidden="true">` : `<div class="boot-sigil-frame" aria-label="Имперская печать">${renderImperialCross("boot-sigil")}</div>`}
+          <div class="imperial-masthead-copy">
+            <div class="boot-title">КАНЦЕЛЯРИЯ ИМПЕРСКОЙ ОПЕРАЦИИ</div>
+            <div class="boot-sub">ИМПЕРСКИЙ АРХИВ // СЕКТОР IX // 41-е ТЫСЯЧЕЛЕТИЕ</div>
+          </div>
+        </div>
+        <div class="imperial-status-stack">
+          <span class="imperial-status"><i></i> АВТОНОМНЫЙ КОНТУР</span>
+          <span class="imperial-status">НЕЙРОСЕТИ: НЕ ИСПОЛЬЗУЮТСЯ</span>
+          <span class="imperial-status ${soundOn ? 'sound-on' : 'sound-off'}">ЗВУК: ${soundOn ? 'РАЗРЕШЁН' : 'ОТКЛЮЧЁН'}</span>
+        </div>
+      </header>
+      <section class="imperial-start-grid">
+        <div class="imperial-start-main">
+          <div class="imperial-eyebrow">ПРИКАЗ АРХИВНОГО ДОСТУПА · ДОПУСК ПОДТВЕРЖДЁН</div>
+          <h1>ИСТИНА — В ДЕТАЛЯХ.<br><em>ДОЛГ — В ДЕЙСТВИИ.</em></h1>
+          <p class="boot-hint">Сюжетная ролевая кампания о расследовании исчезновений в улье Хелдон-Прайм. Твои решения определяют судьбу свидетелей, отношения ведомств и последствия операции. Подозрение не считается доказательством; каждое распоряжение оставляет след.</p>
+          <div class="imperial-start-primary">
+            <button class="danger-btn imperial-primary-btn" data-action="new"><span>✠</span><b>НАЧАТЬ КАМПАНИЮ</b><small>Создать новое оперативное досье</small></button>
+            <button class="secondary-btn imperial-continue-btn" data-action="load" ${hasSave ? '' : 'disabled'}><b>ВОССТАНОВИТЬ ЗАПИСЬ</b><small>${hasSave ? 'Обнаружена локальная архивная запись' : 'Сохранённая операция не обнаружена'}</small></button>
+            ${hasNewGamePlus ? '<button class="secondary-btn imperial-ngplus-btn" data-action="new-game-plus"><b>✠ НОВАЯ ИГРА+</b><small>Повтор кампании с наследием оперативника и повышенной угрозой</small></button>' : ''}
+          </div>
+          <div class="imperial-menu-utility" aria-label="Дополнительные действия">
+            <button class="secondary-btn" data-action="import">⇧ ИМПОРТ АРХИВА</button>
+            <button class="secondary-btn" data-action="export">⇩ ЭКСПОРТ АРХИВА</button>
+            <button class="secondary-btn" data-action="slots">▣ СЛОТЫ СОХРАНЕНИЯ</button>
+          </div>
+        </div>
+        <aside class="imperial-briefing" aria-label="Сведения об операции">
+          <div class="imperial-briefing-head"><span>СВОДКА КАМПАНИИ</span><b>IX / 41M</b></div>
+          <div class="imperial-briefing-art" role="img" aria-label="Архивная панорама Имперского улья"><span class="briefing-scanline"></span><span class="briefing-cross">${renderImperialCross("briefing-aquila")}</span></div>
+          <div class="imperial-briefing-row"><span>ОПЕРАТИВНЫХ РОЛЕЙ</span><b>03</b></div>
+          <div class="imperial-briefing-row"><span>СЮЖЕТНЫХ ГЛАВ</span><b>15</b></div>
+          <div class="imperial-briefing-row"><span>РАЗВЕТВЛЕНИЙ</span><b>671+</b></div>
+          <div class="imperial-briefing-row"><span>РЕЖИМ</span><b>ОДИНОЧНЫЙ</b></div>
+          <div class="imperial-class-strip"><span class="class-mark inquisitor">⚖</span><span class="class-mark guardsman">✦</span><span class="class-mark marine">☠</span></div>
+          <p>ИНКВИЗИЦИЯ · АСТРА МИЛИТАРУМ · КАРАУЛ СМЕРТИ</p>
+        </aside>
+      </section>
+      <nav class="imperial-service-nav" aria-label="Архивные службы">
+        <button class="service-tile" data-action="lore"><span>Ⅰ</span><b>ВВЕДЕНИЕ В WARHAMMER 40,000</b><small>Справка о мире и ведомствах</small></button>
+        <button class="service-tile" data-action="assets"><span>Ⅱ</span><b>АРХИВ ОБРАЗОВ</b><small>Иллюстрации и аудиозаписи</small></button>
+        <button class="service-tile" data-action="settings"><span>Ⅲ</span><b>ПАРАМЕТРЫ СЛУЖБЫ</b><small>Звук, громкость и визуальные эффекты</small></button>
+        <button class="service-tile" data-action="tutorial"><span>Ⅳ</span><b>БРИФИНГ ОПЕРАТИВНИКА</b><small>Краткое обучение интерфейсу</small></button>
+        <button class="service-tile" data-action="help"><span>Ⅴ</span><b>ПРОТОКОЛ ДОСТУПА</b><small>Управление и сохранения</small></button>
       </nav>
       <div id="startStatus" class="boot-status" role="status" aria-live="polite"></div>
-      <div class="boot-disclaimer">${sealArt ? `<img class="boot-footer-seal" src="${esc(sealArt)}" alt="" aria-hidden="true">` : ""}Неофициальный фанатский проект по мотивам вымышленной вселенной Warhammer 40,000. Не связан с Games Workshop.</div>
+      <footer class="imperial-start-footer"><span>${sealArt ? `<img class="boot-footer-seal" src="${esc(sealArt)}" alt="" aria-hidden="true">` : '✠'} НЕОФИЦИАЛЬНЫЙ ФАНАТСКИЙ ПРОЕКТ · НЕ СВЯЗАН С GAMES WORKSHOP</span><span>IMPERIAL GOTHIC EDITION 4.0 · ЛОКАЛЬНОЕ СОХРАНЕНИЕ · ОФЛАЙН</span></footer>
     </main>
   `;
   bindUI();
 }
+
+function renderSettingsStandalone(){
+  document.body.classList.remove("view-story", "show-right-panel");
+  const bootArt = (typeof getAsset === "function" && getAsset("backgrounds", "Храм")) || "assets/backgrounds/temple-user.png";
+  document.getElementById("app").innerHTML = `<main class="asset-archive-screen settings-standalone-screen" style="--boot-art:url('${esc(bootArt)}')"><header class="asset-archive-standalone-head"><div><div class="brand-title">КАНЦЕЛЯРИЯ ИМПЕРСКОЙ ОПЕРАЦИИ</div><div class="brand-sub">ПАРАМЕТРЫ СЛУЖБЫ · ЛОКАЛЬНЫЙ ПРОФИЛЬ</div></div><button class="secondary-btn" data-action="archive-back">← В ГЛАВНОЕ МЕНЮ</button></header><section class="panel asset-archive-standalone-panel"><div class="panel-body">${typeof renderSettings === "function" ? renderSettings() : '<div class="empty">Параметры недоступны.</div>'}</div></section><footer class="asset-archive-standalone-foot">Настройки сохраняются отдельно от кампании и не изменяют архивные записи.</footer></main>`;
+  bindUI();
+}
+
+function renderHelpStandalone(){
+  document.body.classList.remove("view-story", "show-right-panel");
+  const bootArt = (typeof getAsset === "function" && getAsset("backgrounds", "Храм")) || "assets/backgrounds/temple-user.png";
+  document.getElementById("app").innerHTML = `
+    <main class="asset-archive-screen settings-standalone-screen help-standalone-screen" style="--boot-art:url('${esc(bootArt)}')">
+      <header class="asset-archive-standalone-head">
+        <div><div class="brand-title">КАНЦЕЛЯРИЯ ИМПЕРСКОЙ ОПЕРАЦИИ</div><div class="brand-sub">ПРОТОКОЛ ДОСТУПА · ПАМЯТКА ОПЕРАТИВНИКА</div></div>
+        <button class="secondary-btn" data-action="archive-back">← В ГЛАВНОЕ МЕНЮ</button>
+      </header>
+      <section class="panel asset-archive-standalone-panel"><div class="panel-body help-protocol-grid">
+        <article><h2>01 · НАЧАЛО ОПЕРАЦИИ</h2><p>Выбери «Начать кампанию», затем класс, происхождение и параметры оперативника. Краткий брифинг можно открыть повторно из главного меню.</p></article>
+        <article><h2>02 · ХРОНИКА И РЕШЕНИЯ</h2><p>Сюжетные записи и варианты действий отображаются в центральной области. Проверки характеристик используют D20, модификаторы, навыки и обстоятельства. Последствия могут проявиться спустя несколько глав.</p></article>
+        <article><h2>03 · ТАКТИЧЕСКИЙ БОЙ</h2><p>Выбери цель нажатием мыши или клавишами Enter / Пробел после перехода фокуса. Проверяй укрытия, состояние оружия и доступные действия. Скрытые параметры неизвестной угрозы не раскрываются без анализа.</p></article>
+        <article><h2>04 · ПОЛЕВОЕ СОСТОЯНИЕ</h2><p>Длительное время повышает усталость, тяжёлые попадания могут оставить ранение, а стресс влияет на проверки ВОЛИ. Передышка доступна вне боя и занимает шесть игровых часов.</p></article>
+        <article><h2>05 · СОХРАНЕНИЯ</h2><p>Автосохранение хранится локально в браузере. Используй слоты для контрольных точек, экспорт — для резервной копии, импорт — для восстановления JSON-файла. Не очищай данные сайта, пока не сохранил экспорт.</p></article>
+        <article><h2>06 · ЛОКАЛЬНАЯ РАБОТА</h2><p>Игра не подключается к сетевой игре или нейросетям. Для корректной загрузки аудио и локальных ресурсов запускай start_game.bat либо python launch_server.py.</p></article>
+      </div></section>
+      <footer class="asset-archive-standalone-foot">СВОБОДНЫЙ ВЫБОР НЕ ОТМЕНЯЕТ ПОСЛЕДСТВИЙ · ПОДОЗРЕНИЕ НЕ ЕСТЬ ДОКАЗАТЕЛЬСТВО</footer>
+    </main>`;
+  bindUI();
+}
+
 function renderAssetArchiveStandalone(){
   document.body.classList.remove("view-story", "show-right-panel");
   const bootArt = (typeof getAsset === "function" && getAsset("branding", "boot")) || (typeof getAsset === "function" && getAsset("backgrounds", "Храм")) || "assets/backgrounds/temple-user.png";
   document.getElementById("app").innerHTML = `
-    <main class="asset-archive-screen" style="--boot-art:url('../${esc(bootArt)}')">
+    <main class="asset-archive-screen" style="--boot-art:url('${esc(bootArt)}')">
       <header class="asset-archive-standalone-head">
         <div><div class="brand-title">КАНЦЕЛЯРИЯ ИМПЕРСКОЙ ОПЕРАЦИИ</div><div class="brand-sub">АРХИВ ИЗОБРАЖЕНИЙ И ЗВУКА · ОФЛАЙН-КАТАЛОГ</div></div>
         <button class="secondary-btn" data-action="archive-back">← ВЕРНУТЬСЯ В КАНЦЕЛЯРИЮ</button>

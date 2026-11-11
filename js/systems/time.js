@@ -1,7 +1,7 @@
 /* ============================================================
    TIME.JS — безопасный расчёт игрового времени и смены суток
    ============================================================ */
-function advanceTime(min = 5){
+function advanceTime(min = 5, options = {}){
   if(!GAME.world || typeof GAME.world !== "object") return false;
   const minutes = Number(min);
   if(!Number.isFinite(minutes) || minutes <= 0) return false;
@@ -16,6 +16,7 @@ function advanceTime(min = 5){
   GAME.world.minute = withinDay % 60;
   GAME.turn = Math.max(1, Math.floor(Number(GAME.turn)||1)) + 1;
   const daysElapsed = Math.max(0, GAME.world.day - before.day);
+  if(typeof fieldAdvanceTime === "function") fieldAdvanceTime(amount, options || {});
   Bus.emit("time_advanced", {minutes:amount, day:GAME.world.day, hour:GAME.world.hour, minute:GAME.world.minute, daysElapsed, previous:before});
   return true;
 }

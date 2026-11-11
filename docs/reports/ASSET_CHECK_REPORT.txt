@@ -1,0 +1,136 @@
+WARHAMMER 40,000 SOLO RPG — ASSET CHECK
+Active image paths requested by browser: 10
+Active files present: 10
+Active files missing: 0
+Optional art paths retained for recovery: 117
+Optional files present: 7
+Optional art files not supplied in this package: 110
+
+Active files present:
+- assets/backgrounds/catacombs.jpg
+- assets/backgrounds/industrial-cathedral-user.png
+- assets/backgrounds/market-user.png
+- assets/backgrounds/market.jpg
+- assets/backgrounds/promzone.jpg
+- assets/backgrounds/ritual-chamber-user.png
+- assets/backgrounds/sealed-gates-user.png
+- assets/backgrounds/sealed.jpg
+- assets/backgrounds/temple-user.png
+- assets/backgrounds/temple.jpg
+
+Missing active files (must be empty):
+- none
+
+Optional artwork not supplied:
+- assets/armor/carapace.png
+- assets/armor/flak-armor.png
+- assets/armor/light-plate.png
+- assets/armor/power-armor.png
+- assets/avatars/enemy/cult-leader.png
+- assets/avatars/enemy/cultist.png
+- assets/avatars/enemy/daemonette.png
+- assets/avatars/enemy/heretic-marine.png
+- assets/avatars/enemy/ork.png
+- assets/avatars/enemy/pdf.png
+- assets/avatars/enemy/renegade.png
+- assets/avatars/enemy/servitor.png
+- assets/avatars/npc/hest.png
+- assets/avatars/npc/kane.png
+- assets/avatars/npc/lyra.png
+- assets/backgrounds/archive.png
+- assets/backgrounds/barracks.png
+- assets/backgrounds/catacombs.png
+- assets/backgrounds/combat.png
+- assets/backgrounds/forbidden.png
+- assets/backgrounds/lift.png
+- assets/backgrounds/market.png
+- assets/backgrounds/morgue.png
+- assets/backgrounds/node.png
+- assets/backgrounds/promzone.png
+- assets/backgrounds/sealed.png
+- assets/backgrounds/servitorium.png
+- assets/backgrounds/techchapel.png
+- assets/backgrounds/temple.png
+- assets/backgrounds/tunnel.png
+- assets/backgrounds/warehouse.png
+- assets/branding/boot.png
+- assets/branding/logo.png
+- assets/branding/seal.png
+- assets/chaos-gods/khorne.png
+- assets/chaos-gods/nurgle.png
+- assets/chaos-gods/slaanesh.png
+- assets/chaos-gods/tzeentch.png
+- assets/classes-icons/guardsman.png
+- assets/classes-icons/inquisitor.png
+- assets/classes-icons/spaceMarine.png
+- assets/classes/guardsman.png
+- assets/classes/inquisitor.png
+- assets/classes/spaceMarine.png
+- assets/conditions/bleed.png
+- assets/conditions/corruption.png
+- assets/conditions/cover.png
+- assets/conditions/fatigue.png
+- assets/conditions/fear.png
+- assets/conditions/inspire.png
+- assets/conditions/jam.png
+- assets/conditions/poison.png
+- assets/conditions/stun.png
+- assets/factions/arbites.png
+- assets/factions/astartes.png
+- assets/factions/chaos.png
+- assets/factions/ecclesiarchy.png
+- assets/factions/imperium.png
+- assets/factions/inquisition.png
+- assets/factions/mechanicus.png
+- assets/factions/militarum.png
+- assets/factions/orks.png
+- assets/inquisition/ordo-hereticus.png
+- assets/inquisition/ordo-malleus.png
+- assets/inquisition/ordo-xenos.png
+- assets/items/ammo.png
+- assets/items/amulet.png
+- assets/items/fragment.png
+- assets/items/medkit.png
+- assets/items/repair.png
+- assets/items/seal.png
+- assets/items/wax.png
+- assets/legions/loyalist/blood-angels.png
+- assets/legions/loyalist/dark-angels.png
+- assets/legions/loyalist/imperial-fists.png
+- assets/legions/loyalist/iron-hands.png
+- assets/legions/loyalist/raven-guard.png
+- assets/legions/loyalist/salamanders.png
+- assets/legions/loyalist/space-wolves.png
+- assets/legions/loyalist/ultramarines.png
+- assets/legions/loyalist/white-scars.png
+- assets/legions/traitor/alpha-legion.png
+- assets/legions/traitor/death-guard.png
+- assets/legions/traitor/emperors-children.png
+- assets/legions/traitor/iron-warriors.png
+- assets/legions/traitor/night-lords.png
+- assets/legions/traitor/sons-of-horus.png
+- assets/legions/traitor/thousand-sons.png
+- assets/legions/traitor/word-bearers.png
+- assets/legions/traitor/world-eaters.png
+- assets/portraits/guardsman-brek.png
+- assets/portraits/guardsman-kane.png
+- assets/portraits/guardsman-lyra.png
+- assets/portraits/inquisitor-mara.png
+- assets/portraits/inquisitor-varro.png
+- assets/portraits/inquisitor-vorn.png
+- assets/portraits/marine-acheron.png
+- assets/portraits/marine-cato.png
+- assets/portraits/marine-draco.png
+- assets/portraits/marine-io.png
+- assets/scenes/cult-truth.png
+- assets/scenes/cultist-meeting.png
+- assets/scenes/eleven-marks.png
+- assets/scenes/sealed-door.png
+- assets/weapons/bolter.png
+- assets/weapons/chainsword.png
+- assets/weapons/improvised.png
+- assets/weapons/lasgun.png
+- assets/weapons/laspistol.png
+- assets/weapons/plasma.png
+
+Policy: unavailable portrait/icon artwork is stored as optionalFile and not requested by the browser; scenes show fallback UI. User-provided five backgrounds and legacy location backgrounds remain active.

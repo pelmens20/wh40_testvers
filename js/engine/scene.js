@@ -36,12 +36,26 @@ function startScenario(scenarioId){
         if (typeof _campaignGeneration === "number" && scenarioGeneration !== _campaignGeneration) return;
         if (GAME.campaign?.scenarioId !== scenarioId) return;
         if (typeof markCutsceneSeen === "function") markCutsceneSeen(scenarioId);
-        enterScene(sc.startScene);
+        const interlude = previousScenarioId && previousScenarioId !== scenarioId && typeof shouldCreateCampaignInterlude === "function" && shouldCreateCampaignInterlude(previousScenarioId, previousSceneId, scenarioId) && typeof playCampaignInterlude === "function"
+          ? playCampaignInterlude(scenarioId, previousScenarioId) : Promise.resolve(false);
+        interlude.then(() => {
+          if (typeof _campaignGeneration === "number" && scenarioGeneration !== _campaignGeneration) return;
+          if (GAME.campaign?.scenarioId !== scenarioId) return;
+          enterScene(sc.startScene);
+        });
       });
       return;
     }
   }
 
+  if(previousScenarioId && previousScenarioId !== scenarioId && typeof shouldCreateCampaignInterlude === "function" && shouldCreateCampaignInterlude(previousScenarioId, previousSceneId, scenarioId) && typeof playCampaignInterlude === "function"){
+    playCampaignInterlude(scenarioId, previousScenarioId).then(() => {
+      if (typeof _campaignGeneration === "number" && scenarioGeneration !== _campaignGeneration) return;
+      if (GAME.campaign?.scenarioId !== scenarioId) return;
+      enterScene(sc.startScene);
+    });
+    return;
+  }
   enterScene(sc.startScene);
 }
 
@@ -263,6 +277,7 @@ function chooseSceneChoice(idx){
   }
 
   addPlayer("▸ " + choice.label);
+  if(typeof registerStoryDecision === "function") registerStoryDecision(GAME.campaign.sceneId, choice);
   Bus.emit("choice_made", {sceneId: GAME.campaign.sceneId, choice});
 
   if(choice.effects){

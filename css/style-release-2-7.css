@@ -1,0 +1,384 @@
+/* ============================================================
+   RELEASE 2.7 — Polish, Mobile, Accessibility & Stability
+   ============================================================ */
+
+/* ---------- Accessibility & focus ---------- */
+:where(button, a, input, select, textarea, [tabindex], .choice-btn, .danger-btn, .panel-toggle-btn):focus-visible {
+  outline: 2px solid var(--gold2, #e7cf92);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .avatar-ripple,
+  .portrait-ripple,
+  .boot-sigil,
+  .pulse {
+    animation: none !important;
+  }
+}
+
+/* ---------- Mobile & touch improvements ---------- */
+@media (max-width: 980px) {
+  .story {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .choice-btn,
+  .danger-btn,
+  button.action-btn {
+    min-height: 44px;
+    padding: 12px 14px;
+    font-size: 14px;
+    touch-action: manipulation;
+  }
+
+  .panel-body {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Better spacing for story choices on phones */
+  .story-choices {
+    gap: 10px;
+  }
+
+  .story-choices .choice-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .boot-title {
+    font-size: clamp(18px, 5.5vw, 28px);
+    letter-spacing: 1.5px;
+    line-height: 1.25;
+  }
+
+  .boot-sub {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  .boot-sigil-frame {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+  }
+
+  /* Prevent horizontal overflow */
+  #app, .story, .panel {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .panel-drawer-mobile-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--panel, #1a1a1e);
+  }
+}
+
+/* Safe area for notched phones */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* ---------- Visual polish ---------- */
+.avatar-art-fallback,
+.portrait-art-fallback {
+  position: relative;
+}
+
+.avatar-art-fallback .avatar-inner,
+.portrait-art-fallback .portrait-symbol {
+  opacity: 0.92;
+}
+
+.portrait-fallback-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim, #7a6844);
+  margin-top: 6px;
+}
+
+/* Smoother panels on high-DPI */
+.panel, .modal, .story-entry {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Better contrast for muted text when needed */
+@media (prefers-contrast: more) {
+  :root {
+    --text: #e8e0d0;
+    --muted: #b0a898;
+    --dim: #8a8278;
+  }
+}
+
+/* ---------- Loading / empty states ---------- */
+.asset-missing-note {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  margin-left: 6px;
+  opacity: 0.75;
+}
+
+/* ---------- Keyboard navigation helper ---------- */
+.choice-btn:focus-visible,
+.danger-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(201, 168, 98, 0.35);
+}
+
+/* ---------- Print / no-print utility ---------- */
+@media print {
+  .boot-screen,
+  .panel-drawer-mobile-head,
+  .hotkey-hint,
+  #modalRoot {
+    display: none !important;
+  }
+}
+
+/* ---------- Statistics panel (2.8) ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--panel2, #202024);
+  border: 1px solid var(--line2, #302822);
+  padding: 12px 10px;
+  text-align: center;
+  border-radius: 2px;
+}
+.stat-card b {
+  display: block;
+  font-size: 20px;
+  color: var(--gold2, #e7cf92);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.stat-card span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.stats-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.hotkey-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.hotkey-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line3, #221c16);
+}
+.hotkey-table .hk-keys {
+  font-family: "Courier New", monospace;
+  color: var(--gold2, #e7cf92);
+  white-space: nowrap;
+  width: 28%;
+}
+.difficulty-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.difficulty-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  cursor: pointer;
+}
+.difficulty-option.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold-dim);
+}
+.difficulty-option input { margin-top: 3px; }
+.difficulty-option b { color: var(--gold2); }
+.difficulty-option p { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+
+/* ---------- UX simplification 2.9 ---------- */
+.nav-label {
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-btn {
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 13px;
+  border-radius: 2px;
+}
+.nav-btn.active {
+  background: rgba(201,168,98,0.12);
+  border-color: var(--gold-dim, #7a6844);
+}
+.side-dossier .name-line {
+  font-size: 15px;
+  margin-top: 8px;
+}
+.side-dossier .class-line {
+  font-size: 11px;
+  color: var(--muted);
+}
+.top-meta {
+  gap: 14px;
+  font-size: 12px;
+}
+.top-meta span {
+  white-space: nowrap;
+}
+.story {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.story-choices .choice-btn {
+  font-size: 14px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+}
+.boot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+  width: 100%;
+}
+.boot-actions button {
+  width: 100%;
+  min-height: 44px;
+}
+.boot-hint {
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 980px) {
+  .layout {
+    gap: 0;
+  }
+  .side .nav-btn {
+    min-height: 42px;
+  }
+}
+
+/* ========== Release 2.10 — simpler playfield ========== */
+
+/* Desktop: focus on story. Right summary is opt-in. */
+@media (min-width: 981px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+  }
+  .right {
+    display: none !important;
+  }
+  body.show-right-panel .layout {
+    grid-template-columns: 240px minmax(0, 1fr) 280px !important;
+  }
+  body.show-right-panel .right {
+    display: block !important;
+  }
+  .panel-toggle-btn {
+    display: inline-flex !important;
+  }
+}
+
+/* Tablet/phone: story first, side as top strip, summary as drawer */
+@media (max-width: 980px) {
+  .panel-toggle-btn {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+  }
+  /* Hide character dossier on very small screens unless opened */
+  body:not(.show-side-panel) .side {
+    max-height: 56px;
+    overflow: hidden;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  body:not(.show-side-panel) .side .side-dossier,
+  body:not(.show-side-panel) .side .nav-label,
+  body:not(.show-side-panel) .side .nav-group {
+    display: none;
+  }
+  body:not(.show-side-panel) .side::after {
+    content: "Меню — нажми «Меню» сверху";
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px;
+  }
+  body.show-side-panel .side {
+    max-height: 42dvh;
+    overflow: auto;
+  }
+  body.show-side-panel .side::after {
+    display: none;
+  }
+  .main {
+    min-height: 55dvh;
+  }
+  .story {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+  .story-choices .choice-btn {
+    font-size: 15px;
+    min-height: 48px;
+  }
+  .top-meta {
+    display: none;
+  }
+}
+
+/* Clearer choice buttons everywhere */
+.choice-btn, .danger-btn {
+  letter-spacing: 0.02em;
+}
+.story-entry .entry-text {
+  font-size: 1.05em;
+  line-height: 1.6;
+}

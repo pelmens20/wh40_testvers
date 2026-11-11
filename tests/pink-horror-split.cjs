@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),messages=[];
+const sandbox={GAME:{combat:null},addSystem:(a,b)=>messages.push([a,b]),console,Math,Number,String,Object,Array,Set};
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root,'js/content/enemies.js'),'utf8'),sandbox,{filename:'enemies.js'});
+vm.runInContext(fs.readFileSync(path.join(root,'js/systems/combat.js'),'utf8'),sandbox,{filename:'combat.js'});
+const run=s=>vm.runInContext(s,sandbox);
+run('const pink=createEnemy("horror_pink"); pink.hp=0; const encounter={enemies:[pink]}; const split=splitPinkHorrorOnDeath(pink,encounter); globalThis._split={pink,encounter,split};');
+assert.equal(run('_split.split'),true);
+assert.equal(run('_split.encounter.enemies.length'),3,'one Pink Horror must produce two Blue Horrors');
+assert.equal(run('_split.encounter.enemies[1].type'),'horror_blue');
+assert.equal(run('_split.encounter.enemies[2].type'),'horror_blue');
+assert.equal(run('_split.encounter.enemies[1].xp'),0,'split children do not duplicate XP rewards');
+assert.deepEqual(Array.from(run('_split.encounter.enemies[1].loot')),[],'split children do not duplicate loot');
+assert.equal(run('splitPinkHorrorOnDeath(_split.pink,_split.encounter)'),false,'the same Pink Horror cannot split twice');
+assert.ok(messages.some(x=>x[0]==='РАСПАД ДЕМОНА'));
+assert.equal(run('getEnemyTactics("pinkHorror").id'),'warp');
+run('const boss={boss:true,bossPhase:1,hp:10,maxHp:20,name:"Лидер культа",nameRevealed:true}; const changed=updateEnemyBossPhase(boss); globalThis._boss={boss,changed};');
+assert.equal(run('_boss.changed'),true,'boss enters phase two at half health');
+assert.equal(run('_boss.boss.bossPhase'),2);
+run('_boss.boss.hp=4; updateEnemyBossPhase(_boss.boss);');
+assert.equal(run('_boss.boss.bossPhase'),3,'boss enters final phase at quarter health');
+console.log('PASS lore combat: Pink Horror splits into two Blue Horrors once; no duplicate XP/loot; aliases use the correct Warp tactics profile.');

@@ -28,6 +28,8 @@ const lines = [
   '', 'Policy: unavailable portrait/icon artwork is stored as optionalFile and not requested by the browser; scenes show fallback UI. User-provided five backgrounds and legacy location backgrounds remain active.'
 ];
 const report = lines.join('\n') + '\n';
-fs.writeFileSync(path.join(root, 'ASSET_CHECK_REPORT.txt'), report, 'utf8');
+const reportDir = path.join(root, 'docs', 'reports');
+fs.mkdirSync(reportDir, {recursive:true});
+fs.writeFileSync(path.join(reportDir, 'ASSET_CHECK_REPORT.txt'), report, 'utf8');
 console.log(report);
 if (missing.length) process.exitCode = 1;

@@ -1,0 +1,18 @@
+{
+  "name": "wh40k-solo-rpg",
+  "version": "2.11.1",
+  "private": true,
+  "description": "Warhammer 40,000 Solo RPG — local offline browser game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/smoke-test.cjs",
+    "test:qa": "node tests/run-qa.cjs",
+    "test:paths": "node tests/full-path-audit.cjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

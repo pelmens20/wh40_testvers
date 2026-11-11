@@ -49,6 +49,10 @@ function renderSide(){
     ${navBtn("armory","Арсенал и снабжение","⚒")}
     ${navBtn("quests","Приказы","☰")}
     ${navBtn("operations","Полевые операции","⚑")}
+    ${navBtn("sector","Стратегическое командование","⌖")}
+    ${navBtn("warroom","Верховное командование","⚑")}
+    ${navBtn("frontier","Периферийный театр","⚑")}
+    ${navBtn("services","Медблок и мастерская","✚")}
     ${navBtn("investigation","Досье расследования","⌕")}
     ${navBtn("continuity","Хроника последствий","⚖")}
     ${navBtn("map","Карта сектора","◇")}
@@ -56,6 +60,7 @@ function renderSide(){
     ${navBtn("abilities","Боевые доктрины","✦")}
     ${navBtn("journal","Журнал писца","⌘")}
     ${navBtn("codex","Имперский архив","☷")}
+    ${navBtn("chronicle","Летопись сектора","⌖")}
     ${navBtn("editor","Архивный конструктор","✎")}
   </div>
 
@@ -94,6 +99,7 @@ function renderRight(){
     <div class="panel-drawer-mobile-head"><span>СОСТОЯНИЕ ПОЛЕВОГО ДОСЬЕ</span><button class="secondary-btn" type="button" data-close-panel="right">ЗАКРЫТЬ ×</button></div>
     <div class="panel">
       <div class="panel-head"><span>СТАТУС ОПЕРАТИВНИКА</span><span>${GAME.mode.toUpperCase()}</span></div>
+      <div class="panel-body"><div class="small-row"><span>ПРОТОКОЛ КАМПАНИИ</span><strong>${esc(typeof getCampaignModeLabel === "function" ? getCampaignModeLabel() : "Стандартная служба")}</strong></div></div>
       <div class="panel-body">
         <div style="margin-top:4px">
           ${(c.conditions || []).length
@@ -210,7 +216,7 @@ function renderCharacterView(){
   const hook = c.hook || "Прибыл в улей Хелдон-Прайм по приказу.";
   const quote = c.quote || "«Император видит».";
   return `
-    <section class="panel">
+    <section class="panel character-dossier-panel">
       <div class="panel-head"><span>ПОЛНОЕ ДОСЬЕ ОПЕРАТИВНИКА</span><span>УРОВЕНЬ ${c.level}</span></div>
       <div class="panel-body">
         <div class="section-title">ОБЩИЕ ДАННЫЕ</div>
@@ -221,6 +227,7 @@ function renderCharacterView(){
           <div class="box"><div class="label">ЗАЩИТА</div><div class="value">${c.ac}</div></div>
         </div>
 
+        ${typeof renderFieldConditionPanel === "function" ? renderFieldConditionPanel() : ""}
         <div class="section-title">ХАРАКТЕРИСТИКИ</div>
         <div class="stat-grid">
           ${Object.keys(STAT_NAMES).map(k => `
@@ -550,7 +557,7 @@ function renderReputation(){
         </div>
       </div>
     </section>
-  `;
+  ` + (typeof renderFactionCouncilPanel === "function" ? renderFactionCouncilPanel() : "");
 }
 
 function renderAbilities() {
@@ -1073,7 +1080,7 @@ function renderAssetArchive(){
   return `
     <section class="asset-archive">
       <div class="asset-archive-brief"><div><b>АРХИВ ИЗОБРАЖЕНИЙ И АУДИО</b><p>Единый реестр пользовательских ресурсов. Недоступные файлы не загружаются в фоне и не вызывают лишние 404.</p></div><div class="asset-archive-stats"><strong>${stats.available}/${stats.expected}</strong><small>ресурсов доступны</small><span>${stats.images} изображений · ${stats.audio} аудиотем</span></div></div>
-      ${importStatus.source && importStatus.source !== "packaged-assets" ? `<div class="asset-archive-import-note">ИСТОЧНИК: ${esc(importStatus.source)} · СКОПИРОВАНО: ${Number(importStatus.copiedFromSource)||0} · ОЖИДАЕТ ФАЙЛОВ: ${Number(importStatus.missing)||0}</div>` : `<div class="asset-archive-import-note">Если часть файлов отсутствует, запустите IMPORT_ASSETS.bat или start_game.bat из каталога релиза на ПК с оригинальной папкой assets.</div>`}
+      ${importStatus.source && importStatus.source !== "packaged-assets" ? `<div class="asset-archive-import-note">ИСТОЧНИК: ${esc(importStatus.source)} · СКОПИРОВАНО: ${Number(importStatus.copiedFromSource)||0} · ОЖИДАЕТ ФАЙЛОВ: ${Number(importStatus.missing)||0}</div>` : `<div class="asset-archive-import-note">Если часть файлов отсутствует, запустите tools\IMPORT_ASSETS.bat или start_game.bat из каталога релиза на ПК с оригинальной папкой assets.</div>`}
       <form class="asset-archive-search" data-asset-search-form><label for="assetArchiveSearch">ПОИСК ПО ИМЕНИ, ПУТИ ИЛИ НАЗНАЧЕНИЮ</label><div><input id="assetArchiveSearch" data-asset-search-input value="${esc(GAME._assetArchiveQuery || "")}" placeholder="Например: портрет, храм, болтер…"><button class="secondary-btn" type="submit">НАЙТИ</button><button class="secondary-btn" type="button" data-asset-clear-search>СБРОСИТЬ</button></div></form>
       <div class="asset-archive-categories">${categoryKeys.map(key=>`<button type="button" class="codex-tab ${category===key?"active":""}" data-asset-category="${esc(key)}">${esc(names[key]||key)}</button>`).join("")}</div>
       <div class="asset-archive-result-count">ПОКАЗАНО: ${filtered.length} ИЗ ${entries.length}</div>

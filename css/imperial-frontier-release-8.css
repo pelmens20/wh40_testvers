@@ -1,0 +1,40 @@
+/* IMPERIAL FRONTIER — tactical and post-campaign layer (Release 8.0) */
+.frontier-panel .panel-body{display:grid;gap:14px}
+.frontier-weather{display:flex;align-items:flex-start;gap:14px;padding:15px 16px;border:1px solid rgba(174,139,83,.42);background:linear-gradient(120deg,rgba(81,55,35,.22),rgba(12,13,15,.84));border-radius:5px}
+.frontier-weather-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border:1px solid rgba(190,154,93,.55);border-radius:50%;font-size:25px;color:var(--gold3);background:rgba(0,0,0,.3)}
+.frontier-weather b,.frontier-tactical-label{display:block;color:var(--gold3);font-size:11px;letter-spacing:1.3px}
+.frontier-weather p{margin:5px 0;color:var(--text,#ddd);line-height:1.55}
+.frontier-weather small{color:var(--muted,#999);font-size:10px;letter-spacing:.7px}
+.frontier-operation-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+.frontier-operation{padding:15px;border:1px solid rgba(161,126,77,.34);border-left:3px solid rgba(161,126,77,.7);border-radius:4px;background:linear-gradient(145deg,rgba(36,31,26,.72),rgba(12,13,15,.92));min-width:0}
+.frontier-operation.is-complete{border-left-color:#75886b;opacity:.9}
+.frontier-operation-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.frontier-operation-head>span{display:grid;place-items:center;flex:0 0 35px;height:35px;border:1px solid rgba(173,143,93,.5);border-radius:3px;color:var(--gold3);font-size:20px}
+.frontier-operation-head>div{flex:1;min-width:0}
+.frontier-operation-head h3{margin:0;color:var(--gold2,var(--gold3));font-size:14px;letter-spacing:.6px}
+.frontier-operation-head small{display:block;margin-top:4px;color:var(--muted,#999);font-size:9px;letter-spacing:1px}
+.frontier-operation-head strong{color:#9ab28a;font-size:19px}
+.frontier-operation>p{font-size:12px;line-height:1.65;color:var(--text,#ddd)}
+.frontier-approaches{display:grid;gap:7px;margin-top:10px}
+.frontier-approaches button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.frontier-approaches button small{font-size:9px;opacity:.72;letter-spacing:.8px}
+.frontier-outcome{margin-top:10px;padding:10px 12px;background:rgba(112,135,92,.1);border:1px solid rgba(112,135,92,.25)}
+.frontier-outcome>b{font-size:9px;letter-spacing:1.3px;color:#b2c19f}
+.frontier-outcome p{margin:5px 0 0;font-size:12px;line-height:1.55}
+.frontier-locked-note{padding:14px;border:1px dashed rgba(161,126,77,.35);color:var(--muted,#aaa);font-size:12px;line-height:1.6;background:rgba(0,0,0,.15)}
+.frontier-history{display:grid;gap:5px}
+.frontier-history-line{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 9px;border-bottom:1px solid rgba(160,140,110,.12);font-size:11px;line-height:1.5}
+.frontier-history-line small{color:var(--gold3);font-size:9px;letter-spacing:.7px}
+.frontier-combat-condition{display:flex;flex-direction:column;gap:4px;margin:9px 0;padding:9px 11px;border-left:2px solid var(--gold3);background:rgba(122,94,58,.12);font-size:10px;color:var(--muted,#aaa)}
+.frontier-combat-condition b{color:var(--gold3);letter-spacing:.8px}
+.frontier-tactical-block{margin-top:12px;padding:11px;border:1px solid rgba(161,126,77,.28);background:rgba(10,11,12,.45);border-radius:4px}
+.frontier-tactical-label{margin:2px 0 7px;font-size:9px}
+.frontier-tactical-note{margin-top:7px;color:var(--muted,#999);font-size:10px;line-height:1.5}
+.frontier-tactical-block .combat-buttons{margin:0 0 9px;gap:6px}
+.frontier-tactical-block .combat-buttons:last-of-type{margin-bottom:0}
+.enemy-morale{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin-top:9px;font-size:9px;color:var(--muted,#999);letter-spacing:.8px}
+.enemy-morale>b{color:var(--gold3)}
+.enemy-morale>i{grid-column:1/-1;height:4px;background:rgba(255,255,255,.09);overflow:hidden}
+.enemy-morale>i>em{display:block;height:100%;background:linear-gradient(90deg,#9f4d43,#c39b62);transition:width .2s ease}
+@media(max-width:700px){.frontier-operation-list{grid-template-columns:1fr}.frontier-history-line{grid-template-columns:60px 1fr}.frontier-tactical-block .combat-buttons button{flex:1 1 42%}}
+@media(prefers-reduced-motion:reduce){.enemy-morale>i>em{transition:none}}

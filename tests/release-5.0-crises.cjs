@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const state={world:{day:5,hour:6,minute:0,flags:{},continuity:{districts:{}}},character:{credits:10,reputation:{Inquisition:0,Mechanicus:0,Militarum:0,PDF:0}},mode:'explore'};
+const sandbox={GAME:state,ensureContinuityState(){return state.world.continuity},continuityRecordEvent(){},saveGameSilent(){},renderAll(){},addSystem(){},changeRep(f,d){state.character.reputation[f]=(state.character.reputation[f]||0)+d},timeString:()=> '06:00',esc:x=>String(x),console,Math,Number,String,Object,Array,Boolean,Date};
+vm.createContext(sandbox);const source=fs.readFileSync(path.join(root,'js/systems/living-sector.js'),'utf8');vm.runInContext(source,sandbox,{filename:'living-sector.js'});const run=code=>vm.runInContext(code,sandbox);
+assert.equal(run('ensureLivingSectorState().version'),2,'new saves use schema v2');
+run('const s=ensureLivingSectorState();s.districts.newHive.supply=10;s.lastTickDay=4;s.lastTickHour=0;livingSectorTick()');
+assert.equal(run('GAME.world.livingSector.pendingIncident.id'),'supply-shortage','low supply schedules a crisis after elapsed time');
+assert.match(run('renderLivingSectorPanel()'),/Срыв продовольственного конвоя/,'pending crisis is visible in sector UI');
+const before=run('GAME.world.livingSector.stock');
+assert.equal(run('resolveLivingSectorIncident("ration").ok'),true,'valid crisis response resolves');
+assert.equal(run('GAME.world.livingSector.pendingIncident'),null,'resolved crisis is cleared');
+assert.ok(run('GAME.world.livingSector.districts.newHive.supply')>10,'resolution applies district effects');
+assert.equal(run('GAME.world.livingSector.stock'),before+1,'rationing restores one strategic reserve unit');
+assert.equal(run('GAME.world.livingSector.incidentHistory.length'),1,'resolution is retained in history');
+assert.equal(run('resolveLivingSectorIncident("ration").ok'),false,'resolved crisis cannot be farmed');
+run('GAME.world.livingSector.pendingIncident={id:"supply-shortage",district:"newHive",createdDay:5};GAME.mode="combat"');
+assert.equal(run('resolveLivingSectorIncident("ration").ok'),false,'strategic crisis cannot be resolved during combat');
+console.log('PASS Release 5.0 sector crises: migration, threshold scheduling, UI, effects, history, anti-farming and combat lock.');

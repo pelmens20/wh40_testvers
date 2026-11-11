@@ -130,7 +130,7 @@ function runCompanionTurns(){
       prof: 2,
       dc: target.ac,
       label: `${c.name}: АТАКА`,
-      bonus: c.bonus || 0
+      bonus: (c.bonus || 0) + (co.companionOrder === "focus" && co.companionOrderUsedRound === co.round ? 1 : 0)
     });
     addRoll(formatRoll(r), r.result === "success" ? "entry-success" : "entry-fail");
 

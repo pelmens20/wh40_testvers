@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');const root=path.resolve(__dirname,'..');
+const ctx={console,Date,Math,Number,String,Array,Object,JSON,Set,Map,ENEMIES:{cultist:{name:'Культист'},heretic_marine:{name:'Еретик-десантник'}},GAME:{world:{day:2,hour:9,current:'Доки Навигатор'},character:{location:'Доки Навигатор'},companions:[]},Bus:{handlers:{},on(n,f){(this.handlers[n]??=[]).push(f)},emit(n,p){(this.handlers[n]||[]).forEach(f=>f(p))}},esc:s=>String(s).replace(/[&<>"']/g,''),LIVING_SECTOR_DEFS:[],ensureLivingSectorState:()=>({districts:{}})};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'js/systems/campaign-chronicle.js'),'utf8'),ctx);
+ctx.Bus.emit('combat_started',{enemies:['cultist','heretic_marine']});ctx.Bus.emit('enemy_killed',{enemy:'cultist',xp:10});ctx.Bus.emit('reputation_changed',{faction:'Inquisition',delta:2,total:12});ctx.Bus.emit('evidence_discovered',{id:'order117',title:'Приказ 117-Г'});
+const s=ctx.ensureCampaignChronicle();
+if(s.combatSerial!==1)throw Error('combat encounter not recorded');
+if(s.bestiary.cultist.encounters!==1||s.bestiary.cultist.defeated!==1)throw Error('bestiary counters incorrect');
+if(s.factionLedger.length!==1||s.events.length<4)throw Error('event ledger incomplete');
+const html=ctx.renderCampaignChronicle();for(const part of ['БЕСТИАРИЙ УГРОЗ','ЛЕТОПИСЬ СЕКТОРА','Приказ 117-Г','Доки Навигатор'])if(!html.includes(part))throw Error(`missing chronicle UI content: ${part}`);
+ctx.GAME.world.campaignChronicle={version:0,events:'bad',bestiary:[]};const migrated=ctx.ensureCampaignChronicle();if(migrated.version!==1||!Array.isArray(migrated.events)||Array.isArray(migrated.bestiary))throw Error('migration failed');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');if(!index.includes('js/systems/campaign-chronicle.js')||!index.includes('campaign-chronicle-release-10.css'))throw Error('release module not wired');
+console.log('PASS — campaign chronicle events, bestiary, faction ledger, safe migration and UI wiring');

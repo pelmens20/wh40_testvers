@@ -5,8 +5,10 @@
 const ENEMY_TACTICS = {
   cultist: { id:"skirmisher", title:"Непредсказуемый боец", description:"Может менять цель и искать уязвимого противника.", companionChance:0.38 },
   cult_leader: { id:"controller", title:"Координатор", description:"Старается сохранять контроль над столкновением.", companionChance:0.12 },
-  horror_pink: { id:"warp", title:"Демон с нестабильной формой", description:"Форма и природа угрозы требуют анализа; не делай выводов по одному наблюдению.", companionChance:0.2 },
+  horror_pink: { id:"warp", title:"Демон с нестабильной формой", description:"Розовый Ужас при уничтожении распадается на двух Синих Ужасов.", companionChance:0.2 },
+  pinkHorror: { id:"warp", title:"Демон с нестабильной формой", description:"Розовый Ужас при уничтожении распадается на двух Синих Ужасов.", companionChance:0.2 },
   horror_blue: { id:"skirmisher", title:"Быстрый налётчик", description:"Полагается на скорость и короткие атаки.", companionChance:0.35 },
+  blueHorror: { id:"skirmisher", title:"Быстрый налётчик", description:"Полагается на скорость и короткие атаки.", companionChance:0.35 },
   flamer_tzeentch: { id:"marksman", title:"Дальняя огневая угроза", description:"Дистанционная атака может частично обходить укрытие.", companionChance:0.05, piercesCover:true },
   screamer: { id:"flanker", title:"Мобильный налётчик", description:"На чётных раундах может найти угол в обычном укрытии.", companionChance:0.4, flanksCover:true },
   heretic_marine: { id:"brute", title:"Тяжёлый штурмовик", description:"Давит фронтально и представляет прямую угрозу.", companionChance:0.12 },
@@ -17,6 +19,22 @@ const ENEMY_TACTICS = {
 function getEnemyTactics(type){
   const profile = ENEMY_TACTICS[type] || {id:"standard",title:"Неизвестный боевой профиль",description:"Тактика ещё не установлена.",companionChance:0.3};
   return {...profile};
+}
+
+function splitPinkHorrorOnDeath(enemy, combat = GAME.combat){
+  if(!enemy || !combat || enemy.hp > 0 || enemy.splitTriggered || !["horror_pink","pinkHorror"].includes(enemy.type)) return false;
+  enemy.splitTriggered = true;
+  const blueType = enemy.type === "pinkHorror" ? "blueHorror" : "horror_blue";
+  const children = [createEnemy(blueType), createEnemy(blueType)].filter(Boolean);
+  children.forEach(child => {
+    child.xp = 0;
+    child.loot = [];
+    child.spawnedFromSplit = true;
+    child.parentType = enemy.type;
+  });
+  combat.enemies.push(...children);
+  if(children.length && typeof addSystem === "function") addSystem("РАСПАД ДЕМОНА", "Розовый Ужас распадается на двух Синих Ужасов. Новые сущности вступают в бой; отдельная награда за разделение не начисляется.");
+  return children.length === 2;
 }
 
 function startCombat(enemyTypes){
@@ -51,6 +69,7 @@ function startCombat(enemyTypes){
     enemyInit: 0
   };
   GAME.mode = "combat";
+  if(typeof frontierConditionForCombat === "function") frontierConditionForCombat();
     // Фиксируем встречу с врагами — для Бестиария
   if (!GAME.world.seenEnemies) GAME.world.seenEnemies = {};
   valid.forEach(type => {
@@ -93,7 +112,12 @@ function createEnemy(type){
     tactics: getEnemyTactics(type),
     identified: false,
     nameRevealed: false,
-    hasAttacked: false
+    hasAttacked: false,
+    bossPhase: 1,
+    morale: 100,
+    attackModifier: 0,
+    attackModifierRounds: 0,
+    boss: ["cult_leader", "heretic_marine"].includes(type)
   };
 }
 
@@ -176,6 +200,7 @@ function afterPlayerCombatAction(){
     return endCombat(true);
   }
   if(typeof runCompanionTurns === "function") runCompanionTurns();
+  if(typeof frontierApplyCompanionOrder === "function") frontierApplyCompanionOrder();
   if(GAME.combat && GAME.combat.enemies.every(e => e.hp <= 0)){
     return endCombat(true);
   }
@@ -245,12 +270,16 @@ function combatAttack(){
   const wrathAtkBonus = c._wrathBonus || 0;
   const aimBonus = slot === "ranged" && co.aimed ? 2 : 0;
   const doctrineCombatBonus = typeof getDoctrineCombatBonus === "function" ? getDoctrineCombatBonus(slot) : 0;
-  const bonus = (weapon.bonus || 0) + wrathAtkBonus + aimBonus + doctrineCombatBonus;
+  const zone = typeof FRONTIER_HIT_ZONES !== "undefined" ? (FRONTIER_HIT_ZONES[co.targetZone] || FRONTIER_HIT_ZONES.torso) : {id:"torso",dc:0,damage:0};
+  const armourPenetration = slot === "grenade" ? (FRONTIER_WEAPON_AP?.[weapon.name] || 0) : (FRONTIER_WEAPON_AP?.[weapon.name] || 0);
+  const fieldModifier = typeof getFrontierAttackModifier === "function" ? getFrontierAttackModifier(slot) : 0;
+  const bonus = (weapon.bonus || 0) + wrathAtkBonus + aimBonus + doctrineCombatBonus + fieldModifier;
   // Aim applies to a single ranged attack; it cannot be banked indefinitely.
   if(slot === "ranged" && co.aimed) co.aimed = false;
   
   const attackStat = slot === "melee" ? "str" : "dex";
-  const r = checkStat(attackStat, target.ac, {label:`АТАКА (${slot})`, bonus});
+  const effectiveDC = Math.max(5, target.ac - armourPenetration + (zone.dc || 0));
+  const r = checkStat(attackStat, effectiveDC, {label:`АТАКА (${slot}) · ${zone.label || "КОРПУС"}`, bonus});
 
   playRoll(r).then(() => {
     addRoll(formatRoll(r), rollClass(r.result));
@@ -262,7 +291,7 @@ function combatAttack(){
     }
 
     if(r.result === "success" || r.result === "critical"){
-      let dmg = rollDamage(weapon.die, weapon.bonus || 0);
+      let dmg = rollDamage(weapon.die, (weapon.bonus || 0) + (typeof getImperialWeaponBonus === "function" ? getImperialWeaponBonus(weapon.name || c.weapon) : 0));
       if(r.result === "critical") dmg += rollDamage(weapon.die, 0);
       if(slot === "ranged") dmg += talentBonus("_rangedDamageBonus");
       if(slot === "melee")  dmg += talentBonus("_meleeBonus") + Math.max(0, modifier(c.stats.str));
@@ -275,12 +304,21 @@ function combatAttack(){
         dmg += wrathDmg;
         addSystem("ЯРОСТЬ", `+${wrathDmg} урона от транса.`);
       }
+      dmg = Math.max(1, dmg + (zone.damage || 0));
+      if(zone.id === "limbs"){
+        target.attackModifier = Math.min(Number(target.attackModifier)||0, -1);
+        target.attackModifierRounds = Math.max(Number(target.attackModifierRounds)||0, 1);
+        addSystem("НАРУШЕНА БОЕСПОСОБНОСТЬ", "Попадание по конечностям сбило противника с ритма. Его следующая атака получает −1.");
+      }
       target.hp -= dmg;
+      target.morale = Math.max(0, Math.min(100, Number(target.morale ?? 100) - (r.result === "critical" ? 22 : 12)));
+      if(typeof zone !== "undefined") co.targetZone = "torso";
       addSystem("ПОПАДАНИЕ",
         `Урон: ${dmg}\n${target.nameRevealed ? target.name : "Угроза"}: ${Math.max(0,target.hp)}/${target.maxHp}`);
       if(target.hp <= 0){
         addSystem("УСТРАНЁН",
           `${target.nameRevealed ? target.name : "Противник"} выведен из строя.`);
+        splitPinkHorrorOnDeath(target, co);
         const next = co.enemies.findIndex(e => e.hp > 0);
         if(next >= 0) co.targetIndex = next;
       }
@@ -296,8 +334,10 @@ function combatAttack(){
       }
     } else {
       addSystem("ПРОМАХ","Атака не достигает цели.");
+      co.targetZone = "torso";
     }
 
+    co.targetZone = "torso";
     if(co.enemies.every(e => e.hp <= 0)) return endCombat(true);
 
     afterPlayerCombatAction();
@@ -327,8 +367,11 @@ function throwFragGrenade(weapon){
       totalDmg += dmg;
     });
     addSystem("ВЗРЫВ", `Осколки накрывают всех. Общий урон: ${totalDmg}`);
-    co.enemies.forEach(e => {
-      if(e.hp <= 0) addSystem("УСТРАНЁН", `${e.nameRevealed ? e.name : "Противник"} выведен из строя.`);
+    co.enemies.slice().forEach(e => {
+      if(e.hp <= 0){
+        if(!e._deathLogged){e._deathLogged=true;addSystem("УСТРАНЁН", `${e.nameRevealed ? e.name : "Противник"} выведен из строя.`);}
+        splitPinkHorrorOnDeath(e, co);
+      }
     });
     if(co.enemies.every(e => e.hp <= 0)) return endCombat(true);
     afterPlayerCombatAction();
@@ -403,6 +446,7 @@ function combatFlee(){
         }
       }
     } else {
+      if(typeof fieldAddStress === "function") fieldAddStress(5, "Путь отхода оказался перекрыт");
       addSystem("ОТСТУПЛЕНИЕ","Путь перекрыт.");
       runEnemyTurns();
     }
@@ -434,7 +478,18 @@ function runEnemyTurns(openingPhase = false){
   if(GAME.character.hp <= 0) handleDeath();
 }
 
+function updateEnemyBossPhase(enemy){
+  if(!enemy?.boss||enemy.hp<=0)return false;
+  const next=enemy.hp<=enemy.maxHp*0.25?3:enemy.hp<=enemy.maxHp*0.5?2:1;
+  if(next<=Number(enemy.bossPhase||1))return false;
+  enemy.bossPhase=next;
+  const texts={2:"Противник меняет темп боя и действует агрессивнее.",3:"Противник загнан в угол и бросает последние силы в атаку."};
+  if(typeof addSystem==="function")addSystem(next===2?"ПРОТИВНИК МЕНЯЕТ ТАКТИКУ":"ПОСЛЕДНИЙ РУБЕЖ",`${enemy.nameRevealed?enemy.name:"Командир противника"}: ${texts[next]}`);
+  return true;
+}
+
 function enemyTurnOne(enemy, index){
+  updateEnemyBossPhase(enemy);
   const c = GAME.character;
   const comps = (typeof activeCompanions === "function") ? activeCompanions() : [];
   // Ярость Императора — счётчик ходов
@@ -457,7 +512,7 @@ function enemyTurnOne(enemy, index){
     const r = rollCheck({
       statScore: 10, prof: 0, dc: ac,
       label: `АТАКА → ${targetCompanion.name}`,
-      bonus: enemy.attack
+      bonus: enemy.attack + (enemy.bossPhase>=3?2:enemy.bossPhase>=2?1:0) + (typeof tacticalEnemyAttackModifier === "function" ? tacticalEnemyAttackModifier(enemy) : 0)
     });
     addRoll(formatRoll(r), r.result === "success" ? "entry-fail" : "entry-roll");
     enemy.hasAttacked = true;
@@ -484,12 +539,13 @@ function enemyTurnOne(enemy, index){
     addSystem("ТАКТИЧЕСКИЙ МАНЁВР", `${enemy.nameRevealed ? enemy.name : "Противник"}: ${flanksCover ? "ищет угол для обхода укрытия" : "ведёт огонь по открытым секторам укрытия"}. Защита укрытия не сработала против этой атаки.`);
   }
   const doctrineDefence = typeof getDoctrineDefenceBonus === "function" ? getDoctrineDefenceBonus() : 0;
-  const ac = c.ac + (GAME.combat.defending ? 2 + talentBonus("_defendBonus") : 0) + coverBonus + doctrineDefence + companionAC;
+  const commandCover = typeof frontierCompanionDefenceBonus === "function" ? frontierCompanionDefenceBonus() : 0;
+  const ac = c.ac + (GAME.combat.defending ? 2 + talentBonus("_defendBonus") : 0) + coverBonus + doctrineDefence + companionAC + commandCover;
   
   const r = rollCheck({
     statScore: 10, prof: 0, dc: ac,
     label: `АТАКА (враг ${index+1})`,
-    bonus: enemy.attack
+    bonus: enemy.attack + (enemy.bossPhase>=3?2:enemy.bossPhase>=2?1:0) + (typeof tacticalEnemyAttackModifier === "function" ? tacticalEnemyAttackModifier(enemy) : 0)
   });
   addRoll(formatRoll(r), r.result === "success" ? "entry-fail" : "entry-roll");
 
@@ -505,6 +561,7 @@ function enemyTurnOne(enemy, index){
     if(r.result === "critical") dmg += rollDamage(enemy.die);
     dmg = Math.max(1, dmg - talentBonus("_damageReduction"));
     dealDamageToPlayer(dmg);
+    if(typeof fieldApplyTrauma === "function") fieldApplyTrauma(dmg);
     addSystem("ПОЛУЧЕН УРОН",
       `${enemy.name} наносит ${dmg} урона.\nHP: ${c.hp}/${c.maxHp}`);
     if(typeof companionsReact === "function" && c.hp < c.maxHp * 0.5){

@@ -6,6 +6,32 @@
 // от смены сцены после того, как игрок начал другую кампанию/главу.
 let _campaignGeneration = 0;
 
+function hasCompletedCampaignArchive(){
+  for(const key of [SAVE_KEY,SAVE_BACKUP_KEY]){
+    try{
+      const raw=localStorage.getItem(key);if(!raw)continue;
+      const parsed=JSON.parse(raw),state=parsed.state&&typeof parsed.state==="object"?parsed.state:parsed;
+      if(!state.character?.classId||!state.world||typeof state.world!=="object")continue;
+      // Match loadGame priority: a valid primary archive takes precedence over backup.
+      return Boolean(state.world.flags?.wh15Completed);
+    }catch(_){continue;}
+  }
+  return false;
+}
+function startNewGamePlusFromArchive(){
+  if(!loadGame()||!GAME.world?.flags?.wh15Completed){
+    addSystem("ПРОТОКОЛ ПОВТОРНОЙ КАМПАНИИ","Нужна завершённая архивная запись пятнадцатой главы.");renderAll();return false;
+  }
+  const cycle=Math.max(0,Math.floor(Number(GAME.meta?.ngPlusCycle)||0))+1;
+  const profile=typeof buildNewGamePlusProfile==="function"?buildNewGamePlusProfile(GAME.character,cycle):null;
+  if(!profile){addSystem("ПРОТОКОЛ ПОВТОРНОЙ КАМПАНИИ","Не удалось восстановить класс оперативника из архива.");renderAll();return false;}
+  GAME.meta=GAME.meta||{};GAME.meta.ngPlusCycle=cycle;GAME.meta.ngPlusSourceEnding=GAME.world.ending?.id||"campaign-complete";GAME.meta._startingNewGamePlus=true;
+  startCampaign(profile.character,false);
+  if(typeof campaignDirectorAdjust==="function")campaignDirectorAdjust("threat",Math.min(15,cycle*3),`повышенная готовность повторной кампании ${cycle}`,`ngplus:${cycle}:threat`);
+  addSystem("ПРОТОКОЛ «НОВАЯ ИГРА+»",`Оперативник возвращён к началу кампании. Наследие предыдущего дела: +1 к ${({int:"ИНТ",dex:"ЛОВ",str:"СИЛ",con:"ВЫН"})[profile.stat]||profile.stat.toUpperCase()}, полная судьба восстановлена. Угроза сектора повышена на ${Math.min(15,cycle*3)} пунктов. Цикл ${cycle}.`);
+  saveGameSilent();renderAll();return true;
+}
+
 function beginNewCampaignFlow(){
   // First run: explain the setting before asking the player to choose a character.
   if(typeof lorePrimerWasSeen === "function" && !lorePrimerWasSeen() && typeof showLorePrimer === "function"){
@@ -123,8 +149,11 @@ function bindUI(){
   document.querySelectorAll("[data-action]").forEach(b => b.onclick = () => {
     const a = b.dataset.action;
     if(a === "new")       beginNewCampaignFlow();
-    if(a === "assets")    { GAME._assetArchiveStandalone = true; GAME._assetArchiveCategory = "all"; GAME._assetArchiveQuery = ""; renderAll(); }
-    if(a === "archive-back"){ GAME._assetArchiveStandalone = false; renderStart(); }
+    if(a === "new-game-plus") startNewGamePlusFromArchive();
+    if(a === "assets")    { GAME._assetArchiveStandalone = true; GAME._settingsStandalone = false; GAME._helpStandalone = false; GAME._assetArchiveCategory = "all"; GAME._assetArchiveQuery = ""; renderAll(); }
+    if(a === "settings")  { GAME._settingsStandalone = true; GAME._assetArchiveStandalone = false; GAME._helpStandalone = false; renderAll(); }
+    if(a === "rest")      { const result = fieldRest(); if(!result.ok) addSystem("ПЕРЕДЫШКА НЕ СОСТОЯЛАСЬ", result.message); renderAll(); }
+    if(a === "archive-back"){ GAME._assetArchiveStandalone = false; GAME._settingsStandalone = false; GAME._helpStandalone = false; renderStart(); }
     if(a === "lore")      showLorePrimer(true);
     if(a === "load"){
       if(loadGame()){
@@ -147,7 +176,7 @@ function bindUI(){
     if(a === "slots")     openSaveSlotsModal();
     if(a === "export")    exportGame();
     if(a === "import")    document.getElementById("importFile").click();
-    if(a === "help")      showHelp();
+    if(a === "help")      { if(!GAME.started){ GAME._helpStandalone = true; GAME._assetArchiveStandalone = false; GAME._settingsStandalone = false; renderAll(); } else showHelp(); }
     if(a === "tutorial")  showTutorial(true);
     if(a === "pray") {
       if(typeof prayToEmperor === "function") prayToEmperor();
@@ -167,6 +196,7 @@ function bindUI(){
     if(x === "analyze") analyzeEnemy();
     if(x === "aim") combatAim();
     if(x === "cover") combatTakeCover();
+    if(x === "suppress") combatSuppress();
     if(x === "defend")  combatDefend();
     if(x === "flee")    combatFlee();
     if(x === "med")     useItem("Медикамент");
@@ -178,9 +208,51 @@ function bindUI(){
     switchWeaponSlot(b.dataset.slot);
   });
 
-  document.querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
-    GAME.combat.targetIndex = parseInt(b.dataset.target, 10);
+  document.querySelectorAll("[data-hit-zone]").forEach(b => b.onclick = () => {
+    const result=setCombatHitZone(b.dataset.hitZone);
+    if(!result.ok)addSystem("ПРИЦЕЛИВАНИЕ",result.message);
     renderAll();
+  });
+  document.querySelectorAll("[data-companion-order]").forEach(b => b.onclick = () => {
+    const result=setCombatCompanionOrder(b.dataset.companionOrder);
+    if(!result.ok)addSystem("ТАКТИЧЕСКОЕ КОМАНДОВАНИЕ",result.message);
+    renderAll();
+  });
+  document.querySelectorAll("[data-medicae]").forEach(b=>b.onclick=()=>{const r=treatAtMedicae(b.dataset.medicae);if(!r.ok)addSystem("МЕДИЦИНСКИЙ БЛОК",r.message);renderAll();});
+  document.querySelectorAll("[data-calibrate-weapon]").forEach(b=>b.onclick=()=>{const r=calibrateImperialWeapon(b.dataset.calibrateWeapon);if(!r.ok)addSystem("АРСЕНАЛЬНАЯ МАСТЕРСКАЯ",r.message);renderAll();});
+  document.querySelectorAll("[data-train-squad]").forEach(b=>b.onclick=()=>{const r=trainSquadDoctrine();if(!r.ok)addSystem("ПОЛЕВОЙ ИНСТРУКТАЖ",r.message);renderAll();});
+  document.querySelectorAll("[data-frontier-start]").forEach(b => b.onclick = () => {
+    const result=startPostCampaignOperation(b.dataset.frontierStart);
+    if(!result.ok)addSystem("ПЕРИФЕРИЙНЫЙ ТЕАТР",result.message);
+    renderAll();
+  });
+  document.querySelectorAll("[data-frontier-resolve]").forEach(b => b.onclick = () => {
+    const [id,approach]=String(b.dataset.frontierResolve||"").split("|");
+    const result=resolvePostCampaignOperation(id,approach);
+    if(!result.ok)addSystem("ПЕРИФЕРИЙНЫЙ ТЕАТР",result.message);
+    renderAll();
+  });
+  document.querySelectorAll("[data-frontier-arc]").forEach(b => b.onclick = () => {
+    const result=progressLyraPostCampaignArc(b.dataset.frontierArc);
+    if(!result.ok)addSystem("ЛИЧНОЕ ДЕЛО",result.message);
+    renderAll();
+  });
+
+  document.querySelectorAll("[data-target]").forEach(b => {
+    const selectTarget = () => {
+      if(!GAME.combat || b.getAttribute("aria-disabled") === "true") return;
+      const index = Number.parseInt(b.dataset.target, 10);
+      if(!Number.isInteger(index) || !GAME.combat.enemies?.[index] || GAME.combat.enemies[index].hp <= 0) return;
+      GAME.combat.targetIndex = index;
+      renderAll();
+    };
+    b.onclick = selectTarget;
+    b.onkeydown = event => {
+      if(event.key === "Enter" || event.key === " "){
+        event.preventDefault();
+        selectTarget();
+      }
+    };
   });
 
   document.querySelectorAll("[data-location]").forEach(b => b.onclick = () => {
@@ -217,6 +289,15 @@ document.querySelectorAll("[data-active-talent]").forEach(b => b.onclick = () =>
   document.querySelectorAll("[data-doctrine]").forEach(b => b.onclick = () => {
     const result = selectDoctrine(b.dataset.doctrine);
     if(!result.ok) addSystem("ПОЛЕВАЯ ПОДГОТОВКА", result.message);
+    renderAll();
+  });
+  document.querySelectorAll("[data-war-order]").forEach(b=>b.onclick=()=>{const r=issueWarCouncilOrder(b.dataset.warOrder);if(!r.ok)addSystem("ВЕРХОВНОЕ КОМАНДОВАНИЕ",r.message);else addSystem("ПРИКАЗ ИСПОЛНЕН",r.message);renderAll();});
+  document.querySelectorAll("[data-war-doctrine]").forEach(b=>b.onclick=()=>{const r=trainWarCouncilDoctrine(b.dataset.warDoctrine);if(!r.ok)addSystem("ДОКТРИНА ОТРЯДА",r.message);else addSystem("ИНСТРУКТАЖ",r.message);renderAll();});
+  document.querySelectorAll("[data-war-rest]").forEach(b=>b.onclick=()=>{const r=restWarCouncilSquad();if(!r.ok)addSystem("ВОССТАНОВЛЕНИЕ СВИТЫ",r.message);else addSystem("ВОССТАНОВЛЕНИЕ",r.message);renderAll();});
+  document.querySelectorAll("[data-sector-event]").forEach(b => b.onclick = () => {
+    const [eventId, choiceId] = String(b.dataset.sectorEvent || "").split("|");
+    const result = resolveSectorFieldEvent(eventId, choiceId);
+    if(!result.ok) addSystem("СТРАТЕГИЧЕСКОЕ КОМАНДОВАНИЕ", result.message);
     renderAll();
   });
   document.querySelectorAll("[data-operation-start]").forEach(b => b.onclick = () => startExpansionOperation(b.dataset.operationStart));
@@ -258,6 +339,16 @@ document.querySelectorAll("[data-active-talent]").forEach(b => b.onclick = () =>
     renderAll();
   });
   document.querySelectorAll("[data-editor-delete]").forEach(b => b.onclick = () => deleteExpansionDraft(Number(b.dataset.editorDelete)));
+
+
+  document.querySelectorAll("[data-expedition]").forEach(b=>b.onclick=()=>{const r=launchExpedition(b.dataset.expedition);if(!r.ok)addSystem("ПОЛЕВАЯ ЭКСПЕДИЦИЯ",r.message);renderAll();});
+    document.querySelectorAll("[data-sector-order]").forEach(b=>b.onclick=()=>{const [district,action]=String(b.dataset.sectorOrder||"").split("|");const r=applyLivingSectorAction(district,action);if(!r.ok)addSystem("ЖИВОЙ СЕКТОР",r.message);renderAll();});
+  document.querySelectorAll("[data-living-crisis]").forEach(b=>b.onclick=()=>{const [incidentId,choiceId]=String(b.dataset.livingCrisis||"").split("|");const r=resolveLivingSectorIncident(choiceId);if(!r.ok)addSystem("КРИЗИСНОЕ ДОНЕСЕНИЕ",r.message);renderAll();});
+  document.querySelectorAll("[data-bond-talk]").forEach(b=>b.onclick=()=>{const [id,topic]=String(b.dataset.bondTalk||"").split("|");const r=companionBondTalk(id,topic);if(!r.ok)addSystem("СВЯЗИ В ОТРЯДЕ",r.message);renderAll();});
+  document.querySelectorAll("[data-legacy-operation]").forEach(b=>b.onclick=()=>{const [id,choice]=String(b.dataset.legacyOperation||"").split("|");const r=resolveLegacyOperation(id,choice);addSystem(r.ok?"ХРОНИКА РЕШЕНИЙ":"ОПЕРАЦИЯ НЕДОСТУПНА",r.message);renderAll();});
+  document.querySelectorAll("[data-legacy-epilogue]").forEach(b=>b.onclick=()=>{const r=recordLegacyEpilogue();addSystem(r.ok?"ЭПИЛОГ ЗАПИСАН":"ЭПИЛОГ НЕ ЗАПИСАН",r.message);renderAll();});
+  document.querySelectorAll("[data-faction-bloc]").forEach(b=>b.onclick=()=>{const [id,action]=String(b.dataset.factionBloc||"").split("|");const r=factionBlocAction(id,action);if(!r.ok)addSystem("ВНУТРЕННИЕ ЛИНИИ ВЕДОМСТВ",r.message);renderAll();});
+  document.querySelectorAll("[data-op-plan]").forEach(el=>{const [id,key]=String(el.dataset.opPlan||"").split("|");el.addEventListener("change",()=>{const value=key==="intel"?el.checked:key==="companion"?(el.value||null):el.value;const r=setOperationPlan(id,key,value);if(!r.ok)addSystem("БРИФИНГ ОПЕРАЦИИ",r.message);});});
 
   // Табы Кодекса
 document.querySelectorAll("[data-codex-tab]").forEach(b => {
@@ -330,6 +421,7 @@ function createCharacter({name, classId, presetId, backstory = "", lore = "", ho
       "Дымовая граната":    1
     },
     conditions:[],
+    fatigue:0, stress:0, fieldClockMinutes:0, injuries:[],
     inventory: cls.name === "Инквизитор"
   ? [{name:"Медикамент",qty:2},{name:"Печать допуска",qty:1},{name:getAmmoReserveName(cls.weapon),qty:24},{name:"Святая вода",qty:1}]
   : cls.name === "Гвардеец"
@@ -378,10 +470,11 @@ function createCharacter({name, classId, presetId, backstory = "", lore = "", ho
   };
 }
 
-function startCampaign(character, custom = false){
+function startCampaign(character, custom = false, ruleset = null){
   const campaignGeneration = ++_campaignGeneration;
   GAME.started = true;
   GAME.character = character;
+  if(typeof ensureFieldConditionState === "function") ensureFieldConditionState();
   GAME.story = [];
   GAME.journal = [];
   GAME.mode = "explore";
@@ -401,9 +494,12 @@ function startCampaign(character, custom = false){
   GAME._rolling = false;
 
   GAME.meta = GAME.meta || {};
+  if(!GAME.meta._startingNewGamePlus){GAME.meta.ngPlusCycle=0;delete GAME.meta.ngPlusSourceEnding;}
+  GAME.meta._startingNewGamePlus=false;
   GAME.meta.seed = (Date.now() & 0xffffffff) >>> 0;
   RNG.setSeed(GAME.meta.seed);
   GAME.meta.startedAt = Date.now();
+  GAME.meta.ruleset = normalizeCampaignMode(ruleset || GAME.meta.ruleset || "standard");
 
   resetWorld();
   initQuests();
@@ -423,7 +519,13 @@ function startCampaign(character, custom = false){
   if(typeof initTalents === "function") initTalents();
   if(typeof initCorruption === "function") initCorruption();
   if(typeof initCompanions === "function") initCompanions();
+  if(typeof ensureLivingSectorState === "function") ensureLivingSectorState();
+  if(typeof ensureCompanionBondState === "function") ensureCompanionBondState();
+  if(typeof ensureFactionCouncilState === "function") ensureFactionCouncilState();
+  if(typeof ensureOperationBriefingState === "function") ensureOperationBriefingState();
+  if(typeof ensureExpeditionState === "function") ensureExpeditionState();
   if(typeof initializeExpansionSystems === "function") initializeExpansionSystems();
+  if(typeof initSectorCommand === "function") initSectorCommand();
 
   addSystem("ВОСХОЖДЕНИЕ В УЛЬЙ", "Сектор оживает под гулом генераторов.");
   // Приказ учитывает не только класс, но и биографию готового героя.
@@ -500,7 +602,7 @@ function saveGameSilent(){
   }
 }
 
-const SAVE_VERSION = 13;
+const SAVE_VERSION = 14;
 const SAVE_BACKUP_KEY = "wh40k_solo_rpg_save_backup_v1";
 
 function serializeGame(){
@@ -574,6 +676,10 @@ function prepareLoadedState(saved){
     ? rawCharacter.inventory.filter(item => isRecord(item) && typeof item.name === "string" && Number.isInteger(item.qty) && item.qty > 0).map(item => ({...item}))
     : defaults.inventory.map(item => ({...item}));
   character.conditions = Array.isArray(rawCharacter.conditions) ? rawCharacter.conditions.filter(x => typeof x === "string") : [];
+  character.fatigue = Number.isFinite(rawCharacter.fatigue) ? Math.max(0, Math.min(100, Math.floor(rawCharacter.fatigue))) : 0;
+  character.stress = Number.isFinite(rawCharacter.stress) ? Math.max(0, Math.min(100, Math.floor(rawCharacter.stress))) : 0;
+  character.fieldClockMinutes = Number.isFinite(rawCharacter.fieldClockMinutes) ? Math.max(0, Math.floor(rawCharacter.fieldClockMinutes)) : 0;
+  character.injuries = Array.isArray(rawCharacter.injuries) ? rawCharacter.injuries.filter(x => isRecord(x) && typeof x.name === "string").slice(0, 3) : [];
   character.abilities = Array.isArray(rawCharacter.abilities) ? rawCharacter.abilities.filter(x => typeof x === "string") : [...defaults.abilities];
   character.talents = Array.isArray(rawCharacter.talents) ? rawCharacter.talents : [];
   const locationKeyByDisplayName = Object.fromEntries(Object.entries(LOCATIONS).map(([key, loc]) => [loc.name, key]));
@@ -787,7 +893,13 @@ function loadGame(){
       if(typeof initCampaignDirector === "function") initCampaignDirector();
       if(typeof initCompanions === "function") initCompanions();
       if(typeof syncCompanionsFromFlags === "function") syncCompanionsFromFlags();
+      if(typeof ensureLivingSectorState === "function") ensureLivingSectorState();
+      if(typeof ensureCompanionBondState === "function") ensureCompanionBondState();
+      if(typeof ensureFactionCouncilState === "function") ensureFactionCouncilState();
+      if(typeof ensureOperationBriefingState === "function") ensureOperationBriefingState();
+      if(typeof ensureExpeditionState === "function") ensureExpeditionState();
       if(typeof initializeExpansionSystems === "function") initializeExpansionSystems();
+      if(typeof initSectorCommand === "function") initSectorCommand();
       if(GAME.meta?.seed) RNG.setSeed(GAME.meta.seed);
       if(candidate.key === SAVE_BACKUP_KEY){
         // Do not rotate the damaged primary slot into the backup. Repair the primary
@@ -870,7 +982,13 @@ function importGame(file){
       if(typeof initCampaignDirector === "function") initCampaignDirector();
       if(typeof initCompanions === "function") initCompanions();
       if(typeof syncCompanionsFromFlags === "function") syncCompanionsFromFlags();
+      if(typeof ensureLivingSectorState === "function") ensureLivingSectorState();
+      if(typeof ensureCompanionBondState === "function") ensureCompanionBondState();
+      if(typeof ensureFactionCouncilState === "function") ensureFactionCouncilState();
+      if(typeof ensureOperationBriefingState === "function") ensureOperationBriefingState();
+      if(typeof ensureExpeditionState === "function") ensureExpeditionState();
       if(typeof initializeExpansionSystems === "function") initializeExpansionSystems();
+      if(typeof initSectorCommand === "function") initSectorCommand();
       if(GAME.meta?.seed) RNG.setSeed(GAME.meta.seed);
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(serializeGame())); } catch(e) { console.warn("[Save] Импорт загружен, но обновлённое автосохранение не записано:", e); }
       renderAll();
@@ -1105,6 +1223,7 @@ async function handleSlash(cmd){
   switch(parts[0]){
     case "/статы":       GAME.view = "character";   GAME._portraitPulse = true; renderAll(); break;
     case "/инвентарь":   GAME.view = "inventory";   GAME._portraitPulse = true; renderAll(); break;
+    case "/сектор":      GAME.view = "sector";       GAME._portraitPulse = true; renderAll(); break;
     case "/карта":       GAME.view = "map";         GAME._portraitPulse = true; renderAll(); break;
     case "/задания":     GAME.view = "quests";      GAME._portraitPulse = true; renderAll(); break;
     case "/репутация":   GAME.view = "reputation";  GAME._portraitPulse = true; renderAll(); break;
@@ -1150,7 +1269,7 @@ function showHelp(){
   Используй приказы атаки, защиты, выбора цели, смены режима оружия, применения имущества и отступления. Укрытия, тип боеприпаса, профиль противника и доступность способностей влияют на исход. Вражеские тактические сведения раскрываются только после соответствующего анализа.
 
 ГОРЯЧИЕ КЛАВИШИ:
-  I — имущество, C — личное досье, M — карта сектора,
+  I — имущество, C — личное досье, M — карта сектора, /сектор — стратегическая сводка,
   Q — приказы, N — расследование, J — журнал писца, R — ведомственные отношения, H — хроника последствий.
 
 СОХРАНЕНИЕ И АРХИВ:

@@ -1,103 +1,103 @@
 WARHAMMER 40,000 SOLO RPG — RELEASE 16.0 QA REPORT
-Дата: 2026-11-11T03:51:39.356Z
-Node: v22.16.0
+Дата: 2026-11-30T11:20:51.688Z
+Node: v24.12.0
 
-PASS — Smoke/regression suite
+FAIL — Smoke/regression suite
 PASS syntax app.js
-PASS syntax content/armor.js
-PASS syntax content/asset-inventory.js
-PASS syntax content/assets-availability.js
-PASS syntax content/assets.js
-PASS syntax content/classes.js
-PASS syntax content/codex-lore.js
-PASS syntax content/codex.js
-PASS syntax content/companions.js
-PASS syntax content/dialogues.js
-PASS syntax content/enemies.js
-PASS syntax content/factions.js
-PASS syntax content/intent.js
-PASS syntax content/items.js
-PASS syntax content/locations.js
-PASS syntax content/npcs.js
-PASS syntax content/presets.js
-PASS syntax content/quests.js
-PASS syntax content/rules-lore.js
-PASS syntax content/talents.js
-PASS syntax content/weapons.js
-PASS syntax core/events-bus.js
-PASS syntax core/rng.js
-PASS syntax core/state.js
-PASS syntax engine/audit.js
-PASS syntax engine/scene.js
-PASS syntax engine/triggers.js
-PASS syntax rules/checks.js
-PASS syntax rules/conditions.js
-PASS syntax rules/damage.js
-PASS syntax rules/difficulty.js
-PASS syntax rules/effects.js
-PASS syntax systems/campaign-chronicle.js
-PASS syntax systems/campaign-director.js
-PASS syntax systems/campaign-modes.js
-PASS syntax systems/campaign-story-director.js
-PASS syntax systems/combat.js
-PASS syntax systems/companion-bonds.js
-PASS syntax systems/companions.js
-PASS syntax systems/continuity.js
-PASS syntax systems/corruption.js
-PASS syntax systems/dialogue.js
-PASS syntax systems/expansion.js
-PASS syntax systems/expeditions.js
-PASS syntax systems/faction-council.js
-PASS syntax systems/field-condition.js
-PASS syntax systems/imperial-frontier.js
-PASS syntax systems/imperial-services.js
-PASS syntax systems/imperial-war-council.js
-PASS syntax systems/intent.js
-PASS syntax systems/inventory.js
-PASS syntax systems/investigation.js
-PASS syntax systems/journal.js
-PASS syntax systems/legacy-campaign.js
-PASS syntax systems/living-sector.js
-PASS syntax systems/operation-briefing.js
-PASS syntax systems/quests.js
-PASS syntax systems/repeat.js
-PASS syntax systems/reputation.js
-PASS syntax systems/resolver.js
-PASS syntax systems/sector-command.js
-PASS syntax systems/tactical-command.js
-PASS syntax systems/talents-active.js
-PASS syntax systems/talents.js
-PASS syntax systems/time.js
-PASS syntax ui/cutscenes.js
-PASS syntax ui/dice-roll.js
-PASS syntax ui/hotkeys.js
-PASS syntax ui/lore-primer.js
-PASS syntax ui/modals.js
-PASS syntax ui/panels.js
-PASS syntax ui/render.js
-PASS syntax ui/save-slots.js
-PASS syntax ui/settings.js
-PASS syntax ui/sounds.js
-PASS syntax ui/tutorial.js
-PASS syntax content/campaigns/ch10_silentRoute.js
-PASS syntax content/campaigns/ch11_15_continuation.js
-PASS syntax content/campaigns/ch1_silentForge.js
-PASS syntax content/campaigns/ch2_sealedSector.js
-PASS syntax content/campaigns/ch3_warpHeart.js
-PASS syntax content/campaigns/ch4_ordoJudgment.js
-PASS syntax content/campaigns/ch5_afterJudgment.js
-PASS syntax content/campaigns/ch6_newHive.js
-PASS syntax content/campaigns/ch7_ashProtocol.js
-PASS syntax content/campaigns/ch8_resonanceArchive.js
-PASS syntax content/campaigns/ch9_witnessLedger.js
-PASS syntax content/campaigns/chapter-expansions.js
-PASS syntax content/campaigns/registry.js
+PASS syntax content\armor.js
+PASS syntax content\asset-inventory.js
+PASS syntax content\assets-availability.js
+PASS syntax content\assets.js
+PASS syntax content\classes.js
+PASS syntax content\codex-lore.js
+PASS syntax content\codex.js
+PASS syntax content\companions.js
+PASS syntax content\dialogues.js
+PASS syntax content\enemies.js
+PASS syntax content\factions.js
+PASS syntax content\intent.js
+PASS syntax content\items.js
+PASS syntax content\locations.js
+PASS syntax content\npcs.js
+PASS syntax content\presets.js
+PASS syntax content\quests.js
+PASS syntax content\rules-lore.js
+PASS syntax content\talents.js
+PASS syntax content\weapons.js
+PASS syntax core\events-bus.js
+PASS syntax core\rng.js
+PASS syntax core\state.js
+PASS syntax engine\audit.js
+PASS syntax engine\scene.js
+PASS syntax engine\triggers.js
+PASS syntax modules\vite-entry.js
+PASS syntax rules\checks.js
+PASS syntax rules\conditions.js
+PASS syntax rules\damage.js
+PASS syntax rules\difficulty.js
+PASS syntax rules\effects.js
+PASS syntax systems\campaign-chronicle.js
+PASS syntax systems\campaign-director.js
+PASS syntax systems\campaign-modes.js
+PASS syntax systems\campaign-story-director.js
+PASS syntax systems\combat.js
+PASS syntax systems\companion-bonds.js
+PASS syntax systems\companions.js
+PASS syntax systems\continuity.js
+PASS syntax systems\corruption.js
+PASS syntax systems\dialogue.js
+PASS syntax systems\difficulty.js
+PASS syntax systems\expansion.js
+PASS syntax systems\expeditions.js
+PASS syntax systems\faction-council.js
+PASS syntax systems\field-condition.js
+PASS syntax systems\imperial-frontier.js
+PASS syntax systems\imperial-services.js
+PASS syntax systems\imperial-war-council.js
+PASS syntax systems\intent.js
+PASS syntax systems\inventory.js
+PASS syntax systems\investigation.js
+PASS syntax systems\journal.js
+PASS syntax systems\legacy-campaign.js
+PASS syntax systems\living-sector.js
+PASS syntax systems\operation-briefing.js
+PASS syntax systems\quests.js
+PASS syntax systems\repeat.js
+PASS syntax systems\reputation.js
+PASS syntax systems\resolver.js
+PASS syntax systems\sector-command.js
+PASS syntax systems\statistics.js
+PASS syntax systems\tactical-command.js
+PASS syntax systems\talents-active.js
+PASS syntax systems\talents.js
+PASS syntax systems\time.js
+PASS syntax ui\cutscenes.js
+PASS syntax ui\dice-roll.js
+PASS syntax ui\hotkeys.js
+PASS syntax ui\lore-primer.js
+PASS syntax ui\modals.js
+PASS syntax ui\panels.js
+PASS syntax ui\render.js
+PASS syntax ui\save-slots.js
+PASS syntax ui\settings.js
+PASS syntax ui\sounds.js
+PASS syntax ui\tutorial.js
+PASS syntax content\campaigns\ch10_silentRoute.js
+PASS syntax content\campaigns\ch11_15_continuation.js
+PASS syntax content\campaigns\ch1_silentForge.js
+PASS syntax content\campaigns\ch2_sealedSector.js
+PASS syntax content\campaigns\ch3_warpHeart.js
+PASS syntax content\campaigns\ch4_ordoJudgment.js
+PASS syntax content\campaigns\ch5_afterJudgment.js
+PASS syntax content\campaigns\ch6_newHive.js
+PASS syntax content\campaigns\ch7_ashProtocol.js
+PASS syntax content\campaigns\ch8_resonanceArchive.js
+PASS syntax content\campaigns\ch9_witnessLedger.js
+PASS syntax content\campaigns\chapter-expansions.js
+PASS syntax content\campaigns\registry.js
 PASS conditional choice gates support evidence, operative pressure, district stability and NPC trust
 PASS all script src paths exist
 PASS all campaign registries are present
-[AUDIT] Все кампании валидны.
-PASS campaign audit reports no structural errors
-PASS chapters IX and X are registered, audited, and have cinematic entries
 PASS chapter transitions route from VII to VIII to IX to X without resetting the campaign
 PASS chapter VII–X have role-specific procedures and do not promote suspicions to proof
 PASS effect idempotency prevents duplicate credit, HP, XP, evidence and consequence rewards
@@ -158,14 +158,11 @@ PASS Kral personal memory tree is blocked for other heroes
 PASS Shadow dialogue avoids falsely calling Kral the teacher of other heroes
 PASS Gate Voice dialogue addresses all character classes neutrally
 PASS Chapter III authored combat scenes are reachable, return safely, and cannot be farmed
-PASS all existing Chapter III scene references and campaign dialogue references pass audit
 PASS chapter IV is registered and starts at oj_boot
 PASS all three chapter III endings offer continuation into chapter IV
 PASS chapter IV continuation target starts ordoJudgment at oj_boot
-PASS chapter IV oj_boot text adapts to chapter III ending flags
 PASS chapter IV truth report names only evidence flags actually known to the character
 PASS chapter IV has all required scenes and choices are not broken
-PASS chapter IV audit passes without structural errors
 PASS side quest definitions are registered with unique ids
 PASS patrol quest scenes exist and start scene is reachable
 PASS servo skull quest scenes exist and start scene is reachable
@@ -173,7 +170,6 @@ PASS false relic quest scenes exist and start scene is reachable
 PASS side quest flags are registered in FLAG_REGISTRY
 PASS chapter II new scenes are present and reachable
 PASS chapter II new flags are registered in FLAG_REGISTRY
-PASS chapter II audit passes with new scenes
 PASS shadow deal adds corruption and clues
 PASS artifact choice: take vs destroy vs leave changes flags
 PASS all three classes have talent trees with three branches
@@ -208,7 +204,6 @@ PASS sd_records_read sends player to anomaly when taking folder
 PASS oj_krall_fate explains anomaly if player knows it
 PASS chapter V is registered and starts at wh5_boot
 PASS chapter V has all required scenes
-PASS chapter V audit passes
 PASS chapter V continuation target starts afterJudgment at wh5_boot
 PASS chapter IV oj_final offers chapter V continuation
 PASS chapter V picks branch based on character state
@@ -221,7 +216,6 @@ PASS combat victory gives faction-specific reputation and never creates an undef
 PASS enemies without loot produce an empty-drop message, not an undefined item
 PASS enemy catalogue has complete faction/stat metadata and chapter XP rewards avoid the old oversized spikes
 PASS lore pass avoids presenting Warp voice as an independently verified statement
-PASS lore pass separates anonymous accusations, temporal anomalies and Warp-voice claims from verified facts
 PASS scene entry advances time
 PASS combat scenes do not advance time twice
 PASS level 10 talents are active abilities
@@ -239,7 +233,6 @@ PASS sound module is available
 PASS procedural sound settings initialize with controllable defaults
 PASS chapter VI is registered and starts at wh6_intro
 PASS chapter VI has all required scenes
-PASS chapter VI audit passes
 PASS chapter VI continuation target starts newHive at wh6_intro
 PASS chapter V offers chapter VI continuation
 PASS chapter VI flags are registered
@@ -265,7 +258,6 @@ PASS chapter VI lower branch sets flags
 PASS chapter VI admin branch sets flags
 PASS chapter VI tech branch sets flags
 PASS chapter VI first choice goes to three different branches
-PASS chapter VI audit passes with new branches
 PASS Orks and Chaos cannot be neutral
 PASS Inquisitor has positive Inquisition reputation
 PASS Mechanicus is suspicious of Inquisitor
@@ -310,7 +302,6 @@ PASS legacy save without continuity state migrates conservatively and preserves 
 PASS chapter transition records a summary and shows the continuity note only once
 PASS campaign ending profile distinguishes warp acceptance, closed gates and unresolved breach
 PASS chapter VI dossier and warp-data descriptions do not overstate unproven guilt or ritual origin
-PASS chapter VI has four gated alternative endings and all routes are audited
 PASS recorded endings do not duplicate and remain in campaign continuity
 PASS default ending profile is recorded when the campaign uses endingFromProfile
 PASS new continuity view renders without needing a free-text field
@@ -356,19 +347,350 @@ PASS visual release 1.5 provides the Imperial Archive theme, scene fallback, mob
 PASS corruption ending text is role-neutral and does not assert Tzeentch identity as independently proven
 PASS scene illustration fallback stays immersive without pretending missing user assets are present
 
-Result: 351 passed, 0 failed.
+Result: 343 passed, 11 failed.
+
+[AUDIT] Найдены проблемы:
+=== silentForge ===
+  ch1_opening_assault: combat → враг «Среди остановленных прессов раздаётся огонь. Кто-то пытается уничтожить сменные ведомости прежде, чем их увидит следственная группа. Бумага горит быстро — времени мало.» не найден
+=== sealedSector ===
+  ch2_opening_assault: combat → враг «За гермодверью просыпается охранный сервитор. Его приказ устарел, но оружейные контуры всё ещё активны. Металл скрипит, как будто просыпается от долгого сна.» не найден
+=== warpHeart ===
+  ch3_opening_assault: combat → враг «Из аварийного коридора вырываются вооружённые фанатики. Их присутствие не доказывает природу аномалии — только непосредственную угрозу, которую нужно остановить сейчас.» не найден
+=== ordoJudgment ===
+  ch4_opening_assault: combat → враг «Переговоры прерывает попытка вооружённого задержания. Сначала необходимо обезопасить зал. Потом — выяснять, кто отдал приказ и зачем.» не найден
+=== afterJudgment ===
+  ch5_opening_assault: combat → враг «На маршруте конвоя устроена засада. Нападавшие стремятся задержать доставку. Понятного знака принадлежности они не оставляют.» не найден
+=== newHive ===
+  ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден
+=== ashProtocol ===
+  ch7_opening_assault: combat → враг «Патруль сталкивается с ренегатами у аварийного шлюза. Разрушение оборудования может оказаться опаснее самого противника — здесь легко устроить новую аварию.» не найден
+=== resonanceArchive ===
+  ch8_opening_assault: combat → враг «Охрана архива открывает огонь после сбоя идентификации. До выяснения причин нельзя считать всех защитников предателями. Сначала — выжить, потом — разбираться.» не найден
+=== witnessLedger ===
+  ch9_opening_assault: combat → враг «Группа вооружённых налётчиков пытается добраться до реестра свидетелей. Сохранить записи и защитить людей одинаково важно — одно без другого теряет смысл.» не найден
+=== silentRoute ===
+  ch10_opening_assault: combat → враг «В транспортном тоннеле противник перекрывает путь огнём. Положение укрытий и ограниченный обзор важнее поспешного преследования. Здесь легко попасть в перекрёстный огонь.» не найден
+=== priceOfEvidence ===
+  ch11_opening_assault: combat → враг «Перед совещанием неизвестные пытаются похитить опечатанный пакет доказательств. Содержимое пакета ещё не раскрывает личность заказчика — только то, что за ним охотятся.» не найден
+=== rightToMemory ===
+  ch12_opening_assault: combat → враг «У хранилища данных срабатывает автономная оборона. Носители и журналы доступа должны пережить столкновение. Иначе расследование потеряет половину оснований.» не найден
+=== lastTransport ===
+  ch13_opening_assault: combat → враг «Погрузка превращается в бой у рампы. Приоритет — удержать проход и не повредить транспорт с эвакуируемыми. Люди важнее скорости.» не найден
+=== beyondHive ===
+  ch14_opening_assault: combat → враг «На внешнем перевалочном пункте начинается короткое столкновение. Следы противника следует зафиксировать, не приписывая им неизвестную фракцию без доказательств.» не найден
+=== verdictNameless ===
+  ch15_opening_assault: combat → враг «Последняя попытка сорвать передачу отчёта вынуждает группу занять оборону. После боя решение должно опираться на собранные факты — а не на страх или спешку.» не найден
+FAIL campaign audit reports no structural errors: === silentForge ===
+  ch1_opening_assault: combat → враг «Среди остановленных прессов раздаётся огонь. Кто-то пытается уничтожить сменные ведомости прежде, чем их увидит следственная группа. Бумага горит быстро — времени мало.» не найден
+=== sealedSector ===
+  ch2_opening_assault: combat → враг «За гермодверью просыпается охранный сервитор. Его приказ устарел, но оружейные контуры всё ещё активны. Металл скрипит, как будто просыпается от долгого сна.» не найден
+=== warpHeart ===
+  ch3_opening_assault: combat → враг «Из аварийного коридора вырываются вооружённые фанатики. Их присутствие не доказывает природу аномалии — только непосредственную угрозу, которую нужно остановить сейчас.» не найден
+=== ordoJudgment ===
+  ch4_opening_assault: combat → враг «Переговоры прерывает попытка вооружённого задержания. Сначала необходимо обезопасить зал. Потом — выяснять, кто отдал приказ и зачем.» не найден
+=== afterJudgment ===
+  ch5_opening_assault: combat → враг «На маршруте конвоя устроена засада. Нападавшие стремятся задержать доставку. Понятного знака принадлежности они не оставляют.» не найден
+=== newHive ===
+  ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден
+=== ashProtocol ===
+  ch7_opening_assault: combat → враг «Патруль сталкивается с ренегатами у аварийного шлюза. Разрушение оборудования может оказаться опаснее самого противника — здесь легко устроить новую аварию.» не найден
+=== resonanceArchive ===
+  ch8_opening_assault: combat → враг «Охрана архива открывает огонь после сбоя идентификации. До выяснения причин нельзя считать всех защитников предателями. Сначала — выжить, потом — разбираться.» не найден
+=== witnessLedger ===
+  ch9_opening_assault: combat → враг «Группа вооружённых налётчиков пытается добраться до реестра свидетелей. Сохранить записи и защитить людей одинаково важно — одно без другого теряет смысл.» не найден
+=== silentRoute ===
+  ch10_opening_assault: combat → враг «В транспортном тоннеле противник перекрывает путь огнём. Положение укрытий и ограниченный обзор важнее поспешного преследования. Здесь легко попасть в перекрёстный огонь.» не найден
+=== priceOfEvidence ===
+  ch11_opening_assault: combat → враг «Перед совещанием неизвестные пытаются похитить опечатанный пакет доказательств. Содержимое пакета ещё не раскрывает личность заказчика — только то, что за ним охотятся.» не найден
+=== rightToMemory ===
+  ch12_opening_assault: combat → враг «У хранилища данных срабатывает автономная оборона. Носители и журналы доступа должны пережить столкновение. Иначе расследование потеряет половину оснований.» не найден
+=== lastTransport ===
+  ch13_opening_assault: combat → враг «Погрузка превращается в бой у рампы. Приоритет — удержать проход и не повредить транспорт с эвакуируемыми. Люди важнее скорости.» не найден
+=== beyondHive ===
+  ch14_opening_assault: combat → враг «На внешнем перевалочном пункте начинается короткое столкновение. Следы противника следует зафиксировать, не приписывая им неизвестную фракцию без доказательств.» не найден
+=== verdictNameless ===
+  ch15_opening_assault: combat → враг «Последняя попытка сорвать передачу отчёта вынуждает группу занять оборону. После боя решение должно опираться на собранные факты — а не на страх или спешку.» не найден
+
+30 !== 0
+
+FAIL chapters IX and X are registered, audited, and have cinematic entries: Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL all existing Chapter III scene references and campaign dialogue references pass audit: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch3_opening_assault: combat → враг «Из аварийного коридора вырываются вооружённые фанатики. Их присутствие не доказывает природу аномалии — только непосредственную угрозу, которую нужно остановить сейчас.» не найден'
++ ]
+- []
+
+FAIL chapter IV oj_boot text adapts to chapter III ending flags: The expression evaluated to a falsy value:
+
+  assert.ok(run(`GAME.story[GAME.story.length-1].text.includes('этот страх ещё не является доказательством')`))
+
+FAIL chapter IV audit passes without structural errors: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch4_opening_assault: combat → враг «Переговоры прерывает попытка вооружённого задержания. Сначала необходимо обезопасить зал. Потом — выяснять, кто отдал приказ и зачем.» не найден'
++ ]
+- []
+
+FAIL chapter II audit passes with new scenes: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch2_opening_assault: combat → враг «За гермодверью просыпается охранный сервитор. Его приказ устарел, но оружейные контуры всё ещё активны. Металл скрипит, как будто просыпается от долгого сна.» не найден'
++ ]
+- []
 
 [Talents] Талант "inq-int-1" недоступен (уровень 10, нужен 2, или уже взят)
 [Talents] Талант "inq-pur-1" недоступен (уровень 2, нужен 2, или уже взят)
+FAIL chapter V audit passes: Expected values to be strictly deep-equal:
++ actual - expected
 
-PASS — Chapter-specific opening encounters and class-sensitive narration
-PASS 15 chapters have distinct optional combat routes, enemy assignments, chapter hooks, class-sensitive narration and safe post-combat continuation.
++ [
++   'ch5_opening_assault: combat → враг «На маршруте конвоя устроена засада. Нападавшие стремятся задержать доставку. Понятного знака принадлежности они не оставляют.» не найден'
++ ]
+- []
+
+FAIL lore pass separates anonymous accusations, temporal anomalies and Warp-voice claims from verified facts: The expression evaluated to a falsy value:
+
+  assert.ok(ch1.includes('подлинность сообщения не подтверждена'))
+
+FAIL chapter VI audit passes: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден'
++ ]
+- []
+
+FAIL chapter VI audit passes with new branches: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден'
++ ]
+- []
+
+FAIL chapter VI has four gated alternative endings and all routes are audited: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден'
++ ]
+- []
+
+FAIL — Chapter-specific opening encounters and class-sensitive narration
+silentForge: no enemy profile
+sealedSector: no enemy profile
+warpHeart: no enemy profile
+ordoJudgment: no enemy profile
+afterJudgment: no enemy profile
+newHive: no enemy profile
+ashProtocol: no enemy profile
+resonanceArchive: no enemy profile
+witnessLedger: no enemy profile
+silentRoute: no enemy profile
+priceOfEvidence: no enemy profile
+rightToMemory: no enemy profile
+lastTransport: no enemy profile
+beyondHive: no enemy profile
+verdictNameless: no enemy profile
 
 PASS — Scene engine regression: invalid chapters and skipIf order
 Scene engine regression: invalid destinations preserve active chapter; skip conditions are evaluated once before side effects.
 
-PASS — Warhammer 40,000 lore consistency guardrails
-Lore consistency: Ordos, Astra Militarum, Deathwatch, homebrew rules, local geography, XI Legion hypothesis and Warp ambiguity are explicitly distinguished.
+FAIL — Warhammer 40,000 lore consistency guardrails
+node:assert:885
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: campaign-specific world is separated from published canon
+    at Object.<anonymous> (.\tests\lore-consistency.cjs:23:8)
+    at Module._compile (node:internal/modules/cjs/loader:1761:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1481:32)
+    at Module._load (node:internal/modules/cjs/loader:1300:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '/* ============================================================\n' +
+    '   CONTENT / CODEX-LORE.JS — раздел Кодекса: Легионы и Боги Хаоса\n' +
+    '   ------------------------------------------------------------\n' +
+    '   Сводки опираются на опубликованный лор Games Workshop.\n' +
+    '   Часть имперских сведений намеренно неполна, противоречива или искажена пропагандой.\n' +
+    '   События улья Хелдон-Прайм, Сектор IX, местные персонажи, организации и артефакты\n' +
+    '   являются авторской кампанией и не относятся к официальной географии или канону.\n' +
+    '   Любые намёки на потерянные Легионы, неподтверждённые гипотезы и местные аномалии\n' +
+    '   остаются внутриигровыми предположениями и не претендуют на раскрытие канона.\n' +
+    '   ============================================================ */\n' +
+    '\n' +
+    'const CODEX_LEGIONS = {\n' +
+    '\n' +
+    '  loyalist: [\n' +
+    '    {\n' +
+    '      id: "dark-angels",\n' +
+    '      number: "I",\n' +
+    '      name: "Тёмные Ангелы",\n' +
+    `      primarch: "Лион Эль'Джонсон",\n` +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Калибан",\n' +
+    `      desc: "Первый Легион. Древние традиции, скрытая иерархия и долгая тень прошлого. Во время Ереси сыны Льва оказались по разные стороны конфликта. Столетиями Орден преследовал тех, кого называл Падшими. После возвращения Лиона Эль'Джонсона часть прежних врагов была принята как Искуплённые. Не всякий, кто когда-то сражался против своих братьев, остаётся безнадёжным предателем.",\n` +
+    '      secret: "Внутренний Круг хранит сведения о расколе, недоступные большинству братьев. Отношение к конкретным Падшим меняется со временем и зависит от обстоятельств. Сводить всех к одному статусу — ошибка."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "white-scars",\n' +
+    '      number: "V",\n' +
+    '      name: "Белые Шрамы",\n' +
+    '      primarch: "Джагатай Хан",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Чогорис",\n' +
+    '      desc: "V Легион. Мастера молниеносной войны и степной доктрины. Они бьют быстро, уходят раньше, чем враг успевает перестроиться, и редко принимают бой на чужих условиях. Джагатай Хан считался одним из самых независимых примархов.",\n' +
+    '      secret: "Во время Ереси Хан долго взвешивал стороны. Выбор Императора был сделан, но не мгновенно и не без внутренних сомнений."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "space-wolves",\n' +
+    '      number: "VI",\n' +
+    '      name: "Космические Волки",\n' +
+    '      primarch: "Леман Русс",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Фенрис",\n' +
+    '      desc: "VI Легион, известный воинскими сагами, фенрисийскими традициями и яростной самостоятельностью. Леман Русс в отдельных источниках описан как оружие Императора против его врагов, но подобные титулы не заменяют контекста конкретных приказов.",\n' +
+    '      secret: "Космические Волки возглавили поход на Просперо по приказу, который оказался затронут манипуляциями Хоруса. Это сложный эпизод Ереси, а не доказательство того, что любая версия о судьбе двух потерянных Легионов истинна."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "imperial-fists",\n' +
+    '      number: "VII",\n' +
+    '      name: "Имперские Кулаки",\n' +
+    '      primarch: "Рогал Дорн",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Инвит",\n' +
+    '      desc: "VII Легион. Мастера фортификации, осадной войны и упорной обороны. Рогал Дорн руководил укреплением Терры и защитой Императорского Дворца во время Ереси Хоруса, хотя войска предателей в итоге прорвали оборону.",\n' +
+    '      secret: "Судьба Дорна после Ереси описывается через противоречивые имперские сообщения: достоверная картина его последних дней неполна, а детали зависят от источника."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "blood-angels",\n' +
+    '      number: "IX",\n' +
+    '      name: "Кровавые Ангелы",\n' +
+    '      primarch: "Сангвиний",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Ваал",\n' +
+    '      desc: "IX Легион. Славится благородными идеалами, художественными традициями и трагической борьбой с генетическим наследием. Их примарх Сангвиний почитался многими как один из самых прекрасных сынов Императора и погиб в решающем столкновении с Хорусом.",\n' +
+    '      secret: "Сангвиний погиб на борту флагмана Хоруса, пытаясь убить предателя. Его смерть стала символом жертвы Императора."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "iron-hands",\n' +
+    '      number: "X",\n' +
+    '      name: "Железные Руки",\n' +
+    '      primarch: "Феррус Манус",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Медуза",\n' +
+    '      desc: "X Легион. Заменяют плоть на металл. Верят, что плоть слаба, а машина — крепка. Их примарх погиб в бою с Фулгримом во время Ереси.",\n' +
+    '      secret: "Предания Железных Рук о останках Ферруса Мануса и связанных с ними реликвиях различаются. Не следует утверждать, что конкретный артефакт находится у конкретного подразделения, если источник и период не заданы."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "ultramarines",\n' +
+    '      number: "XIII",\n' +
+    '      name: "Ультрамарины",\n' +
+    '      primarch: "Робаут Гиллиман",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Макрагге",\n' +
+    `      desc: "XIII Легион. Один из наиболее организованных Легионов. Робаута Гиллимана считают автором 'Кодекса Астартес' — влиятельного свода военных и организационных принципов для Орденов Астартес после Ереси. Многие Ордены следуют ему, но отдельные сохраняют собственные традиции и отступления от его предписаний.",\n` +
+    '      secret: "Гиллиман был тяжело ранен Фулгримом во время Ереси Хоруса и помещён в стазис. Спустя десять тысяч лет он был возвращён к жизни и сейчас является Лордом-командующим Империума — одной из самых влиятельных фигур в галактике."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "salamanders",\n' +
+    '      number: "XVIII",\n' +
+    '      name: "Саламандры",\n' +
+    '      primarch: "Вулкан",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Ноктюрн",\n' +
+    '      desc: "XVIII Легион. Саламандры известны ремеслом, огневой мощью и заметным для Астартес вниманием к защите гражданских. Вулкан был могучим примархом; характерная внешность его сынов связана с наследием геносемени и условиями Ноктюрна, а не является мерилом их нравственности.",\n' +
+    '      secret: "Вулкан известен как Перпетуал, и его судьба после Ереси связана с легендами о возвращении и поиском артефактов. Предсказания о том, когда именно он вернётся, следует трактовать как пророчество, а не как установленную дату."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "raven-guard",\n' +
+    '      number: "XIX",\n' +
+    '      name: "Гвардия Ворона",\n' +
+    '      primarch: "Корвус Коракс",\n' +
+    '      status: "Лоялист",\n' +
+    '      homeworld: "Деливеранс (спутник Киавара)",\n' +
+    '      desc: "XIX Легион. Специалисты скрытности, разведки, диверсий и точечных ударов. Корвус Коракс вырос среди рабов на Лунае Ликея, позднее переименованной в Деливеранс, и возглавил восстание против правивших шахтами техно-гильдий.",\n' +
+    '      secret: "После Ереси Коракс ушёл преследовать предателей в Око Ужаса и не вернулся. Рассказ о его последующих изменениях и встречах передаётся неполными свидетельствами и не должен использоваться как универсальное объяснение неизвестных варп-явлений."\n' +
+    '    }\n' +
+    '  ],\n' +
+    '\n' +
+    '  traitor: [\n' +
+    '    {\n' +
+    '      id: "emperors-children",\n' +
+    '      number: "III",\n' +
+    '      name: "Дети Императора",\n' +
+    '      primarch: "Фулгрим",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Хемос",\n' +
+    '      desc: "III Легион. Изначально — образец совершенства, эстеты. Их примарх искал идеал во всём. Это привело его к Слаанеш, Богу Излишеств. Теперь они — извращённые существа, ищущие боли и удовольствия.",\n' +
+    '      secret: "Клинок, захваченный на Лаэре, содержал сущность, связанную со Слаанеш, и сыграл ключевую роль в падении Фулгрима. Это происходило на фоне гордыни, стремления к совершенству и постепенных решений самого примарха; сводить падение к одной ране или одной просьбе о спасении было бы упрощением."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "iron-warriors",\n' +
+    '      number: "IV",\n' +
+    '      name: "Железные Воины",\n' +
+    '      primarch: "Пертурабо",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Олимпия",\n' +
+    '      desc: "IV Легион. Мастера осад, укреплений и разрушения. Пертурабо считал, что его достижения и жертвы недооценивали, особенно на фоне других командующих. Обида, жестокие кампании, конфликт с Империумом и влияние Хоруса вместе формировали его путь к предательству; единственной причины не было.",\n' +
+    '      secret: "Пертурабо не служит одному конкретному Богу Хаоса, но его судьба связана с Варпом. После Ереси он вознёсся как Демон-Примарх и сейчас действует из Медренгарда, плетя собственные планы против Империума. Его обида на Императора и Дорна не угасла за десять тысяч лет."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "night-lords",\n' +
+    '      number: "VIII",\n' +
+    '      name: "Повелители Ночи",\n' +
+    '      primarch: "Конрад Керз",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Нострамо",\n' +
+    '      desc: "VIII Легион использовал террор как инструмент войны. Предвидения Конрада Керза усиливали его фатализм, но сами по себе не снимали с него ответственности за пытки и массовые расправы.",\n' +
+    '      secret: "Керз позволил ассасину Империума исполнить вынесенный им самому себе приговор. Знание о его предвидениях и мотивах не означает, что нынешнее местонахождение его духа достоверно известно."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "world-eaters",\n' +
+    '      number: "XII",\n' +
+    '      name: "Пожиратели Миров",\n' +
+    '      primarch: "Ангрон",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Нуцерия",\n' +
+    '      desc: "XII Легион. Гвозди Мясника — импланты, усиливавшие агрессию и причинявшие постоянную боль. Ангрон считал поступок Императора на Нуцерии предательством: его забрали, не дав ему погибнуть рядом с товарищами-гладиаторами.",\n' +
+    '      secret: "Ангрон вознёсся как Демон-Примарх Кхорна. Он вечно в ярости, но не может найти покоя."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "death-guard",\n' +
+    '      number: "XIV",\n' +
+    '      name: "Гвардия Смерти",\n' +
+    '      primarch: "Мортарион",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Барбарус",\n' +
+    '      desc: "XIV Легион. Выносливые воины, привыкшие к токсичным средам и войне на истощение. На Барбарусе Мортарион поднялся против горных тиранов; Император вмешался, когда примарх не смог одолеть последнего из них. Впоследствии Мортарион стал Демон-Примархом Нургла.",\n' +
+    '      secret: "Во время гибельного перехода через Варп Мортарион и Гвардия Смерти оказались во власти Нургла. Подробности его выбора и предательства Тифуса делают эту историю сложнее, чем простое добровольное вступление или одно-единственное принуждение."\n' +
+    '    },\n' +
+    '    {\n' +
+    '      id: "thousand-sons",\n' +
+    '      number: "XV",\n' +
+    '      name: "Тысяча Сынов",\n' +
+    '      primarch: "Магнус Красный",\n' +
+    '      status: "Предатель",\n' +
+    '      homeworld: "Просперо (уничтожен)",\n' +
+    '      desc: "XV Леги'... 19096 more characters,
+  expected: /не официальная география/i,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.12.0
 
 PASS — Visible artwork, centered sigil, typography and beginner lore onboarding
 PASS visuals/onboarding: visible local artwork, SVG-aligned cross, coherent typography, lore primer and first-run flow.
@@ -390,8 +712,63 @@ Field condition: normalization, time-based fatigue, check penalties, injury reco
 PASS — Release 3.2 menu, standalone settings and document-relative art paths
 Release 3 UI: main menu, standalone help/settings, keyboard combat controls, local art URLs and accessibility — PASS.
 
-PASS — Release package structure and README/root cleanup
-PASS release package structure: project root is tidy; auxiliary tools and reports are organized; asset snapshot is clearly scoped to packaged files.
+FAIL — Release package structure and README/root cleanup
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Project root must stay tidy. Found: .gitattributes, .gitignore, IMPORT_ASSETS.bat, README.md, README.txt, index.html, launch_server.py, package.json, start_game.bat, vite.config.js
++ actual - expected
+
+  [
+    '.gitattributes',
+    '.gitignore',
++   'IMPORT_ASSETS.bat',
+    'README.md',
++   'README.txt',
+    'index.html',
+    'launch_server.py',
++   'package.json',
+    'start_game.bat',
++   'vite.config.js'
+  ]
+
+    at Object.<anonymous> (.\tests\release-package-structure.cjs:9:8)
+    at Module._compile (node:internal/modules/cjs/loader:1761:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1481:32)
+    at Module._load (node:internal/modules/cjs/loader:1300:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    '.gitattributes',
+    '.gitignore',
+    'IMPORT_ASSETS.bat',
+    'README.md',
+    'README.txt',
+    'index.html',
+    'launch_server.py',
+    'package.json',
+    'start_game.bat',
+    'vite.config.js'
+  ],
+  expected: [
+    '.gitattributes',
+    '.gitignore',
+    'README.md',
+    'index.html',
+    'launch_server.py',
+    'start_game.bat'
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0
 
 PASS — Quest progression / reward integrity
 Quest integrity: duplicate source prevented; failed quests cannot be revived or rewarded; bounds validated.
@@ -441,14 +818,82 @@ PASS lore combat: Pink Horror splits into two Blue Horrors once; no duplicate XP
 PASS — Timekeeping / multi-day rollover
 Time integrity: minute/hour rollover, multi-day advance and invalid deltas — PASS.
 
-PASS — Campaign graph / all story paths audit
-[AUDIT] Все кампании валидны.
-Scenarios=15; scenes=365; choices=671; edges=744; classGates=49; auditErrors=0; unreachable=0; brokenTargets=0; dynamicTextErrors=0
-Report: ./docs/reports/FULL_PATH_AND_BRANCH_AUDIT.md
+FAIL — Campaign graph / all story paths audit
+Scenarios=15; scenes=365; choices=671; edges=744; classGates=49; auditErrors=30; unreachable=0; brokenTargets=0; dynamicTextErrors=0
+Report: .\docs\reports\FULL_PATH_AND_BRANCH_AUDIT.md
+
+[AUDIT] Найдены проблемы:
+=== silentForge ===
+  ch1_opening_assault: combat → враг «Среди остановленных прессов раздаётся огонь. Кто-то пытается уничтожить сменные ведомости прежде, чем их увидит следственная группа. Бумага горит быстро — времени мало.» не найден
+=== sealedSector ===
+  ch2_opening_assault: combat → враг «За гермодверью просыпается охранный сервитор. Его приказ устарел, но оружейные контуры всё ещё активны. Металл скрипит, как будто просыпается от долгого сна.» не найден
+=== warpHeart ===
+  ch3_opening_assault: combat → враг «Из аварийного коридора вырываются вооружённые фанатики. Их присутствие не доказывает природу аномалии — только непосредственную угрозу, которую нужно остановить сейчас.» не найден
+=== ordoJudgment ===
+  ch4_opening_assault: combat → враг «Переговоры прерывает попытка вооружённого задержания. Сначала необходимо обезопасить зал. Потом — выяснять, кто отдал приказ и зачем.» не найден
+=== afterJudgment ===
+  ch5_opening_assault: combat → враг «На маршруте конвоя устроена засада. Нападавшие стремятся задержать доставку. Понятного знака принадлежности они не оставляют.» не найден
+=== newHive ===
+  ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден
+=== ashProtocol ===
+  ch7_opening_assault: combat → враг «Патруль сталкивается с ренегатами у аварийного шлюза. Разрушение оборудования может оказаться опаснее самого противника — здесь легко устроить новую аварию.» не найден
+=== resonanceArchive ===
+  ch8_opening_assault: combat → враг «Охрана архива открывает огонь после сбоя идентификации. До выяснения причин нельзя считать всех защитников предателями. Сначала — выжить, потом — разбираться.» не найден
+=== witnessLedger ===
+  ch9_opening_assault: combat → враг «Группа вооружённых налётчиков пытается добраться до реестра свидетелей. Сохранить записи и защитить людей одинаково важно — одно без другого теряет смысл.» не найден
+=== silentRoute ===
+  ch10_opening_assault: combat → враг «В транспортном тоннеле противник перекрывает путь огнём. Положение укрытий и ограниченный обзор важнее поспешного преследования. Здесь легко попасть в перекрёстный огонь.» не найден
+=== priceOfEvidence ===
+  ch11_opening_assault: combat → враг «Перед совещанием неизвестные пытаются похитить опечатанный пакет доказательств. Содержимое пакета ещё не раскрывает личность заказчика — только то, что за ним охотятся.» не найден
+=== rightToMemory ===
+  ch12_opening_assault: combat → враг «У хранилища данных срабатывает автономная оборона. Носители и журналы доступа должны пережить столкновение. Иначе расследование потеряет половину оснований.» не найден
+=== lastTransport ===
+  ch13_opening_assault: combat → враг «Погрузка превращается в бой у рампы. Приоритет — удержать проход и не повредить транспорт с эвакуируемыми. Люди важнее скорости.» не найден
+=== beyondHive ===
+  ch14_opening_assault: combat → враг «На внешнем перевалочном пункте начинается короткое столкновение. Следы противника следует зафиксировать, не приписывая им неизвестную фракцию без доказательств.» не найден
+=== verdictNameless ===
+  ch15_opening_assault: combat → враг «Последняя попытка сорвать передачу отчёта вынуждает группу занять оборону. После боя решение должно опираться на собранные факты — а не на страх или спешку.» не найден
+PATH AUDIT FAILED
+{
+  "auditErrors": [
+    "=== silentForge ===",
+    "  ch1_opening_assault: combat → враг «Среди остановленных прессов раздаётся огонь. Кто-то пытается уничтожить сменные ведомости прежде, чем их увидит следственная группа. Бумага горит быстро — времени мало.» не найден",
+    "=== sealedSector ===",
+    "  ch2_opening_assault: combat → враг «За гермодверью просыпается охранный сервитор. Его приказ устарел, но оружейные контуры всё ещё активны. Металл скрипит, как будто просыпается от долгого сна.» не найден",
+    "=== warpHeart ===",
+    "  ch3_opening_assault: combat → враг «Из аварийного коридора вырываются вооружённые фанатики. Их присутствие не доказывает природу аномалии — только непосредственную угрозу, которую нужно остановить сейчас.» не найден",
+    "=== ordoJudgment ===",
+    "  ch4_opening_assault: combat → враг «Переговоры прерывает попытка вооружённого задержания. Сначала необходимо обезопасить зал. Потом — выяснять, кто отдал приказ и зачем.» не найден",
+    "=== afterJudgment ===",
+    "  ch5_opening_assault: combat → враг «На маршруте конвоя устроена засада. Нападавшие стремятся задержать доставку. Понятного знака принадлежности они не оставляют.» не найден",
+    "=== newHive ===",
+    "  ch6_opening_assault: combat → враг «В узком переходе между жилыми ярусами начинается перестрелка. Гражданские укрываются за грузовыми тележками. Крики смешиваются с эхом выстрелов.» не найден",
+    "=== ashProtocol ===",
+    "  ch7_opening_assault: combat → враг «Патруль сталкивается с ренегатами у аварийного шлюза. Разрушение оборудования может оказаться опаснее самого противника — здесь легко устроить новую аварию.» не найден",
+    "=== resonanceArchive ===",
+    "  ch8_opening_assault: combat → враг «Охрана архива открывает огонь после сбоя идентификации. До выяснения причин нельзя считать всех защитников предателями. Сначала — выжить, потом — разбираться.» не найден",
+    "=== witnessLedger ===",
+    "  ch9_opening_assault: combat → враг «Группа вооружённых налётчиков пытается добраться до реестра свидетелей. Сохранить записи и защитить людей одинаково важно — одно без другого теряет смысл.» не найден",
+    "=== silentRoute ===",
+    "  ch10_opening_assault: combat → враг «В транспортном тоннеле противник перекрывает путь огнём. Положение укрытий и ограниченный обзор важнее поспешного преследования. Здесь легко попасть в перекрёстный огонь.» не найден",
+    "=== priceOfEvidence ===",
+    "  ch11_opening_assault: combat → враг «Перед совещанием неизвестные пытаются похитить опечатанный пакет доказательств. Содержимое пакета ещё не раскрывает личность заказчика — только то, что за ним охотятся.» не найден",
+    "=== rightToMemory ===",
+    "  ch12_opening_assault: combat → враг «У хранилища данных срабатывает автономная оборона. Носители и журналы доступа должны пережить столкновение. Иначе расследование потеряет половину оснований.» не найден",
+    "=== lastTransport ===",
+    "  ch13_opening_assault: combat → враг «Погрузка превращается в бой у рампы. Приоритет — удержать проход и не повредить транспорт с эвакуируемыми. Люди важнее скорости.» не найден",
+    "=== beyondHive ===",
+    "  ch14_opening_assault: combat → враг «На внешнем перевалочном пункте начинается короткое столкновение. Следы противника следует зафиксировать, не приписывая им неизвестную фракцию без доказательств.» не найден",
+    "=== verdictNameless ===",
+    "  ch15_opening_assault: combat → враг «Последняя попытка сорвать передачу отчёта вынуждает группу занять оборону. После боя решение должно опираться на собранные факты — а не на страх или спешку.» не найден"
+  ],
+  "unreachable": [],
+  "brokenTargets": []
+}
 
 PASS — Cutscene coverage audit
 Cutscene audit PASS: campaigns=15, roleVariants=45, authoredClassLines=45, threeShotPlans=45, classIntros=3, missing=0, errors=0
-Report: ./docs/reports/CUTSCENE_AUDIT_RELEASE_4_1.md
+Report: .\docs\reports\CUTSCENE_AUDIT_RELEASE_4_1.md
 
 PASS — Cinematic Overhaul 4.1: class-authored variants, decision branches, direction and accessibility
 Cinematic Overhaul: 45 chapter/class variants, 3 class intros, branching, replay/skip controls and accessibility hooks passed; no speed-up control.
@@ -462,14 +907,13 @@ Missing HTML local resources: 0
 PASS: every local script and stylesheet referenced by index.html exists.
 
 PASS — Complete 126-file asset inventory and catalog behavior
-SKIP packaged media binaries: this is a code-only release; restore the user assets folder to enable local artwork/audio.
 PASS asset inventory: 126 registered (121 images + 5 audio).
 PASS registry coverage: 121 image paths + 5 audio paths connected.
-INFO packaged asset binaries: 0/126 expected files currently in this working copy; Windows importer resolves the remainder from D:\game\wh40_testvers\assets.
-INFO current runtime availability manifest: 16/126 expected files marked available.
+INFO packaged asset binaries: 126/126 expected files currently in this working copy; Windows importer resolves the remainder from D:\game\wh40_testvers\assets.
+INFO current runtime availability manifest: 126/126 expected files marked available.
 
 PASS — Render all asset-gallery cards against real availability and simulated full import
-PASS dynamic gallery rendering: all 126 records rendered; 0 local media files get real src elements, missing user-owned files avoid dead requests.
+PASS dynamic gallery rendering: all 126 records rendered; 126 local media files get real src elements, missing user-owned files avoid dead requests.
 PASS simulated full import: 121 image elements + 5 playable OGG tracks.
 PASS category filters, Russian search and three Ordo Codex image cards.
 
@@ -478,14 +922,19 @@ PASS asset importer contract: reads 126-entry inventory, copies from the request
 NOTE: PowerShell execution itself requires Windows; this test checks the importer contract from the build environment.
 
 PASS — Included custom artwork integrity
-SKIP packaged custom image binaries: source project intentionally excludes assets; mappings remain available for user import.
+PASS custom image packaged and referenced: market.jpg (594185 bytes)
+PASS custom image packaged and referenced: promzone.jpg (560818 bytes)
+PASS custom image packaged and referenced: temple.jpg (592089 bytes)
+PASS custom image packaged and referenced: sealed.jpg (464895 bytes)
+PASS custom image packaged and referenced: catacombs.jpg (427168 bytes)
+PASS legacy backgrounds are packaged; supplied PNGs are mapped to relevant chapters/locations.
 
 PASS — Local ambient soundtrack assets and routing
-SKIP media binary not bundled: imperial-archive.ogg
-SKIP media binary not bundled: hive-industrial.ogg
-SKIP media binary not bundled: cathedral-crypt.ogg
-SKIP media binary not bundled: warp-disturbance.ogg
-SKIP media binary not bundled: combat-underscore.ogg
+PASS local ambient track: imperial-archive.ogg (96134 bytes)
+PASS local ambient track: hive-industrial.ogg (97412 bytes)
+PASS local ambient track: cathedral-crypt.ogg (95570 bytes)
+PASS local ambient track: warp-disturbance.ogg (96472 bytes)
+PASS local ambient track: combat-underscore.ogg (102858 bytes)
 PASS ambient soundtrack routing, loop playback, settings integration, user-gesture unlock, and offline-only playback.
 
 PASS — Asynchronous image-loader regression
@@ -496,33 +945,49 @@ PASS image-loader regression: active scene refreshes once after async assets loa
 PASS — Offline-only / no remote script and AI dependency check
 PASS offline integrity: no external script/stylesheet/font dependencies; no external AI/API calls in the core gameplay path.
 
-SKIP — Image path inventory (diagnostic) (assets folder intentionally excluded from this code-only package).
+PASS — Image path inventory (diagnostic)
+WARHAMMER 40,000 SOLO RPG — ASSET CHECK
+Active image paths requested by browser: 10
+Active files present: 10
+Active files missing: 0
+Optional art paths retained for recovery: 117
+Optional files present: 117
+Optional art files not supplied in this package: 0
 
-PASS — JavaScript syntax: 128 .js/.cjs files passed node --check.
+Active files present:
+- assets/backgrounds/catacombs.jpg
+- assets/backgrounds/industrial-cathedral-user.png
+- assets/backgrounds/market-user.png
+- assets/backgrounds/market.jpg
+- assets/backgrounds/promzone.jpg
+- assets/backgrounds/ritual-chamber-user.png
+- assets/backgrounds/sealed-gates-user.png
+- assets/backgrounds/sealed.jpg
+- assets/backgrounds/temple-user.png
+- assets/backgrounds/temple.jpg
 
-PASS — Local HTTP launcher smoke test
-PASS launcher HTTP 200: / (6905 bytes)
-PASS launcher HTTP 200: /index.html (6905 bytes)
-PASS launcher HTTP 200: /js/app.js (79559 bytes)
-PASS launcher HTTP 200: /css/style.css (102740 bytes)
-PASS launcher HTTP 200: /css/style-release-2-2.css (20794 bytes)
-PASS launcher HTTP 200: /css/lore-ui-overhaul.css (5447 bytes)
-PASS launcher HTTP 200: /js/ui/lore-primer.js (14455 bytes)
-PASS launcher HTTP 200: /index.html (6905 bytes)
-PASS launcher HTTP 200: /js/app.js (79559 bytes)
-PASS launcher HTTP 200: /css/style.css (102740 bytes)
-PASS launcher HTTP 200: /css/style-release-2-2.css (20794 bytes)
-PASS launcher HTTP 200: /css/lore-ui-overhaul.css (5447 bytes)
-PASS launcher HTTP 200: /js/ui/lore-primer.js (14455 bytes)
-SKIP packaged audio binary checks: assets folder intentionally excluded
-PASS missing optional asset returns a controlled HTTP 404 (UI fallback is tested separately)
-PASS all packaged media files and the beginner-lore module are served locally with valid content types
-PASS launcher uses loopback-only URL
+Missing active files (must be empty):
+- none
 
-ASSET DIAGNOSTIC — assets folder intentionally excluded from this code-only package; restore the user-owned assets folder or import it with tools/IMPORT_ASSETS.bat. Runtime fallbacks remain enabled.
+Optional artwork not supplied:
+- none
+
+Policy: unavailable portrait/icon artwork is stored as optionalFile and not requested by the browser; scenes show fallback UI. User-provided five backgrounds and legacy location backgrounds remain active.
+
+PASS — JavaScript syntax: 132 .js/.cjs files passed node --check.
+
+FAIL — Local HTTP launcher smoke test
+FAIL launcher smoke test: launcher did not announce a loopback URL; output=================================================================
+WARHAMMER 40,000 \ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd
+\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd. \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd.
+\ufffd\ufffd\ufffd\ufffd\ufffd: http://127.0.0.1:61055/
+\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd\ufffd Ctrl+C.
+================================================================
+
+ASSET DIAGNOSTIC — 10 active files present, 0 active files missing; 0 optional art files not supplied. Optional art uses fallbacks and is not requested by the browser.
 
 SUMMARY
-Passing test groups/checks: 39
-Failures: 0
-Skipped: 1
-STATUS: PASS WITH MEDIA SKIPS — all executable code/system suites passed; media binary checks were skipped because this package intentionally excludes assets. Restore the separate user assets folder for full media verification.
+Passing test groups/checks: 34
+Failures: 6
+Skipped: 0
+STATUS: FAILED — fix failed suites before release.

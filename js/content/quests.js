@@ -9,7 +9,7 @@ const QUEST_DEFS = [
     id: "silentForge",
     objectiveKeys: ["enteredSector", "checkedIndustrialTrail", "foundDisappearanceTrace"],
     title: "Тишина в IX секторе",
-    description: "Рабочие промышленного сектора перестали выходить на связь.",
+    description: "Рабочие промышленного сектора перестали выходить на связь. Официально — авария. Неофициально — вопросы без ответов.",
     objectives: [
       "Добраться до промышленного сектора",
       "Проверить первые следы",
@@ -21,7 +21,7 @@ const QUEST_DEFS = [
     id: "sealedSector",
     objectiveKeys: ["foundCatacombEntrance", "investigatedAnomaly", "openedSealedSector"],
     title: "Запечатанный сектор",
-    description: "Под ульем открылось то, что не должно было открываться.",
+    description: "Под ульем открылось то, что не должно было открываться. Дверь без номера. Печати старше администрации.",
     objectives: [
       "Найти вход в катакомбы",
       "Встретить Тень",
@@ -33,7 +33,7 @@ const QUEST_DEFS = [
     id: "warpHeart",
     objectiveKeys: ["foundGate", "engagedVoice", "resolvedRift"],
     title: "Сердце Варпа",
-    description: "Врата внизу. Их нужно закрыть. Или открыть. Выбор за тобой.",
+    description: "Врата внизу. Их нужно закрыть. Или открыть. Выбор за тобой — и цена будет разной.",
     objectives: [
       "Найти врата",
       "Поговорить с Голосом",
@@ -45,7 +45,7 @@ const QUEST_DEFS = [
     id: "ordoJudgment",
     objectiveKeys: ["reachedHeadquarters", "submittedTestimony", "receivedVerdict"],
     title: "Суд Ордо",
-    description: "Инквизиция хочет знать, что ты сделал внизу.",
+    description: "Инквизиция хочет знать, что ты сделал внизу. Отчёт, показания, последствия — всё будет взвешено.",
     objectives: [
       "Добраться до штаб-квартиры",
       "Дать показания",
@@ -59,7 +59,7 @@ const QUEST_DEFS = [
     id: "lostPatrol",
     objectiveKeys: ["askedAboutPatrol", "foundPatrolTrace", "resolvedSurvivorFate"],
     title: "Пропавший патруль",
-    description: "Двое бойцов Кейна ушли в Технический узел и не вернулись.",
+    description: "Двое бойцов Кейна ушли в Технический узел и не вернулись. Официально их ещё ищут. Неофициально — уже боятся найти.",
     objectives: [
       "Расспросить Кейна о бойцах",
       "Найти след в Техническом узле",

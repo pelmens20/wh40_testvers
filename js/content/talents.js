@@ -16,7 +16,7 @@ const TALENT_TREES = {
       interrogation: {
         name: "Дознание",
         icon: "⚖",
-        description: "Ты выжигаешь ересь словом и страхом. Люди боятся тебя — и это работает.",
+        description: "Ты выжигаешь ересь словом и страхом. Люди боятся тебя — и в Империуме это часто работает лучше убеждения.",
         specialization: {
           id: "spec-inq-interrogation",
           name: "Мастер допроса",
@@ -44,7 +44,7 @@ const TALENT_TREES = {
             level: 6,
             id: "inq-int-3",
             name: "Авторитет Инквизиции",
-            desc: "+5 к репутации Инквизиции. NPC боятся тебя — но не любят.",
+            desc: "+5 к репутации Инквизиции. NPC боятся тебя — но редко любят. Страх открывает двери, доверие — нет.",
             type: "passive",
             effect: (c) => {
               c.reputation.Inquisition = (c.reputation.Inquisition || 0) + 5;
@@ -83,7 +83,7 @@ const TALENT_TREES = {
       puritan: {
         name: "Кара",
         icon: "☠",
-        description: "Ересь не переубедить. Её нужно уничтожить — оружием в руках.",
+        description: "Ересь не переубедить. Её нужно уничтожить — оружием в руках. Слова для тех, кто ещё может слушать.",
         specialization: {
           id: "spec-inq-puritan",
           name: "Каратель",

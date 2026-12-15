@@ -441,7 +441,7 @@ function playChapterCutscene(chapterId) {
     divider.className = "cutscene-divider";
 
     const linesContainer = document.createElement("div");
-    linesContainer.className = "cutscene-lines";
+    linesContainer.className = "cutscene-lines cutscene-lines-step";
     if (cutscene.lensText) {
       const lens = document.createElement("div");
       lens.className = "cutscene-class-lens";
@@ -473,6 +473,12 @@ function playChapterCutscene(chapterId) {
       linesContainer.appendChild(perspective);
     }
 
+    // Отдельный слот только для текущей реплики — без наложения строк
+    const dialogueSlot = document.createElement("div");
+    dialogueSlot.className = "cutscene-dialogue-slot";
+    dialogueSlot.setAttribute("aria-live", "polite");
+    linesContainer.appendChild(dialogueSlot);
+
     const stageLabel = document.createElement("div");
     stageLabel.className = "cutscene-stage-label";
     stageLabel.textContent = cutscene.direction.stage;
@@ -490,11 +496,34 @@ function playChapterCutscene(chapterId) {
     shotHud.appendChild(shotIndex);
     shotHud.appendChild(shotName);
 
+    const controls = document.createElement("div");
+    controls.className = "cutscene-controls";
+
+    const advanceBtn = document.createElement("button");
+    advanceBtn.className = "cutscene-advance";
+    advanceBtn.type = "button";
+    advanceBtn.textContent = "ДАЛЕЕ ▸";
+    advanceBtn.setAttribute("aria-label", "Следующая реплика");
+
+    const speedBtn = document.createElement("button");
+    speedBtn.className = "cutscene-speed";
+    speedBtn.type = "button";
+    speedBtn.textContent = "УСКОРИТЬ";
+    speedBtn.setAttribute("aria-label", "Ускорить печать текста");
+
     const skipBtn = document.createElement("button");
     skipBtn.className = "cutscene-skip";
     skipBtn.type = "button";
-    skipBtn.textContent = "ПРОПУСТИТЬ ▸▸";
+    skipBtn.textContent = "ПРОПУСТИТЬ ВСЁ ▸▸";
     skipBtn.setAttribute("aria-label", "Пропустить катсцену");
+
+    controls.appendChild(advanceBtn);
+    controls.appendChild(speedBtn);
+    controls.appendChild(skipBtn);
+
+    const hint = document.createElement("div");
+    hint.className = "cutscene-advance-hint";
+    hint.textContent = "Пробел / клик — далее · Esc — пропустить всё";
 
     const progressBar = document.createElement("div");
     progressBar.className = "cutscene-progress";
@@ -515,7 +544,8 @@ function playChapterCutscene(chapterId) {
     overlay.appendChild(shotHud);
     overlay.appendChild(divider);
     overlay.appendChild(linesContainer);
-    overlay.appendChild(skipBtn);
+    overlay.appendChild(hint);
+    overlay.appendChild(controls);
     overlay.appendChild(progressBar);
     document.body.appendChild(overlay);
 
@@ -523,15 +553,15 @@ function playChapterCutscene(chapterId) {
     let cancelled = false;
     let keyHandler = null;
     const timers = [];
-    const startTime = Date.now();
-    let progressInterval = null;
     const reducedMotion = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const typeSpeed = reducedMotion ? 0 : 34;
-    const lineGap = reducedMotion ? 80 : 520;
-    const fadeDuration = reducedMotion ? 0 : 320;
+    let typeSpeed = reducedMotion ? 0 : 28;
+    let fastMode = reducedMotion;
+    const fadeDuration = reducedMotion ? 0 : 280;
     const lines = cutscene.lines;
-    const lineDurations = lines.map(line => Math.max(0, Array.from(String(line)).length * typeSpeed) + lineGap);
-    const totalDuration = Math.max(1500, (reducedMotion ? 0 : 350) + lineDurations.reduce((sum, n) => sum + n, 0) + 1000);
+    let lineIndex = -1;
+    let typing = false;
+    let completeCurrentLine = null;
+    let typeIntervalId = null;
 
     function clearTimers() {
       for (const timer of timers) {
@@ -539,12 +569,17 @@ function playChapterCutscene(chapterId) {
         else clearTimeout(timer.id);
       }
       timers.length = 0;
-      if (progressInterval !== null) clearInterval(progressInterval);
-      progressInterval = null;
+      if (typeIntervalId !== null) {
+        clearInterval(typeIntervalId);
+        typeIntervalId = null;
+      }
     }
     function detach() {
       if (keyHandler) document.removeEventListener("keydown", keyHandler);
       skipBtn.onclick = null;
+      advanceBtn.onclick = null;
+      speedBtn.onclick = null;
+      overlay.onclick = null;
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       if (activeCutsceneCleanup === cleanup) activeCutsceneCleanup = null;
       if (typeof setSoundContext === "function") setSoundContext("story");
@@ -599,71 +634,141 @@ function playChapterCutscene(chapterId) {
       overlay.classList.remove("cutscene-shot-wide", "cutscene-shot-close", "cutscene-shot-hold");
       overlay.classList.add(`cutscene-shot-${shot.camera}`);
     }
-
+    function updateProgress() {
+      const percent = Math.min(100, Math.round(((lineIndex + 1) / Math.max(1, lines.length)) * 100));
+      progressFill.style.width = `${percent}%`;
+      progressBar.setAttribute("aria-valuenow", String(percent));
+    }
     function typewriter(el, text, callback) {
-      if (typeSpeed === 0) {
+      if (typeIntervalId !== null) {
+        clearInterval(typeIntervalId);
+        typeIntervalId = null;
+      }
+      typing = true;
+      completeCurrentLine = () => {
+        if (typeIntervalId !== null) {
+          clearInterval(typeIntervalId);
+          typeIntervalId = null;
+        }
         el.textContent = text;
+        typing = false;
+        completeCurrentLine = null;
         if (callback) callback();
+      };
+      if (typeSpeed === 0 || fastMode) {
+        completeCurrentLine();
         return;
       }
       const chars = Array.from(String(text));
       let i = 0;
-      const interval = setInterval(() => {
-        if (cancelled || settled) { clearInterval(interval); return; }
+      el.textContent = "";
+      typeIntervalId = setInterval(() => {
+        if (cancelled || settled) {
+          clearInterval(typeIntervalId);
+          typeIntervalId = null;
+          return;
+        }
+        if (!typing) {
+          clearInterval(typeIntervalId);
+          typeIntervalId = null;
+          return;
+        }
         if (i < chars.length) {
           el.textContent += chars[i++];
           if (i % 5 === 0 && typeof playSound === "function") playSound("typewriter");
         } else {
-          clearInterval(interval);
+          clearInterval(typeIntervalId);
+          typeIntervalId = null;
+          typing = false;
+          completeCurrentLine = null;
           if (callback) callback();
         }
       }, typeSpeed);
-      timers.push({type:"interval", id:interval});
+    }
+    function showLine(index) {
+      if (settled || cancelled) return;
+      if (index >= lines.length) {
+        advanceBtn.textContent = "ЗАВЕРШИТЬ";
+        finish();
+        return;
+      }
+      // Останавливаем предыдущую печать и очищаем слот — одна реплика за раз
+      if (typeIntervalId !== null) {
+        clearInterval(typeIntervalId);
+        typeIntervalId = null;
+      }
+      typing = false;
+      completeCurrentLine = null;
+      dialogueSlot.innerHTML = "";
+
+      lineIndex = index;
+      updateShot(index);
+      updateProgress();
+      const lineEl = document.createElement("div");
+      lineEl.className = "cutscene-line visible";
+      if (index === lines.length - 1) lineEl.classList.add("cutscene-line-final");
+      dialogueSlot.appendChild(lineEl);
+      if (typeof playSound === "function") playSound("line_appear");
+      advanceBtn.textContent = index >= lines.length - 1 ? "ЗАВЕРШИТЬ" : "ДАЛЕЕ ▸";
+      typewriter(lineEl, lines[index], () => {});
+    }
+    function advance() {
+      if (settled || cancelled) return;
+      if (typing && completeCurrentLine) {
+        // Допечатать текущую реплику, не переходя дальше
+        completeCurrentLine();
+        return;
+      }
+      if (lineIndex >= lines.length - 1) {
+        finish();
+        return;
+      }
+      showLine(lineIndex + 1);
+    }
+    function enableFastMode() {
+      fastMode = true;
+      typeSpeed = 0;
+      speedBtn.textContent = "МГНОВЕННО";
+      speedBtn.disabled = true;
+      if (typing && completeCurrentLine) {
+        completeCurrentLine();
+      }
     }
 
-    let cursor = reducedMotion ? 0 : 350;
     updateShot(0);
-    lines.forEach((line, index) => {
-      const lineEl = document.createElement("div");
-      lineEl.className = "cutscene-line";
-      if (index === lines.length - 1) lineEl.classList.add("cutscene-line-final");
-      linesContainer.appendChild(lineEl);
-      const timer = setTimeout(() => {
-        if (cancelled || settled) return;
-        lineEl.classList.add("visible");
-        updateShot(index);
-        if (typeof playSound === "function") playSound("line_appear");
-        typewriter(lineEl, line);
-      }, cursor);
-      timers.push({type:"timeout", id:timer});
-      cursor += lineDurations[index];
-    });
-
-    progressInterval = setInterval(() => {
-      if (cancelled || settled) return;
-      const percent = Math.min(100, Math.round(((Date.now() - startTime) / totalDuration) * 100));
-      progressFill.style.width = `${percent}%`;
-      progressBar.setAttribute("aria-valuenow", String(percent));
-      if (percent >= 100) { clearInterval(progressInterval); progressInterval = null; }
-    }, 80);
-
-    const closeTimer = setTimeout(finish, Math.max(totalDuration, cursor + 1000));
-    timers.push({type:"timeout", id:closeTimer});
-    skipBtn.onclick = skipCutscene;
+    updateProgress();
+    skipBtn.onclick = (e) => { e.stopPropagation(); skipCutscene(); };
+    advanceBtn.onclick = (e) => { e.stopPropagation(); advance(); };
+    speedBtn.onclick = (e) => { e.stopPropagation(); enableFastMode(); };
+    overlay.onclick = (e) => {
+      if (e.target.closest("button")) return;
+      advance();
+    };
     keyHandler = (event) => {
-      if (event.key === "Enter" || event.key === "Escape") {
+      if (event.key === "Escape") {
         event.preventDefault();
         skipCutscene();
+        return;
+      }
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        advance();
+        return;
+      }
+      if (event.key === "f" || event.key === "F") {
+        event.preventDefault();
+        enableFastMode();
       }
     };
-    if (!settled) {
-      document.addEventListener("keydown", keyHandler);
-      if (typeof overlay.focus === "function") overlay.focus();
-    } else {
-      skipBtn.onclick = null;
-    }
-    const activateTimer = setTimeout(() => { if (!settled) overlay.classList.add("active"); }, reducedMotion ? 0 : 20);
-    if (!settled) timers.push({type:"timeout", id:activateTimer});
+    document.addEventListener("keydown", keyHandler);
+    if (typeof overlay.focus === "function") overlay.focus();
+    const activateTimer = setTimeout(() => {
+      if (!settled) {
+        overlay.classList.add("active");
+        showLine(0);
+      }
+    }, reducedMotion ? 0 : 30);
+    timers.push({type:"timeout", id:activateTimer});
   });
 }
 

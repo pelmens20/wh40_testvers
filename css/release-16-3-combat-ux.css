@@ -1,0 +1,123 @@
+/* ============================================================
+   Release 16.3 — Combat UX / keycaps / status chips
+   ============================================================ */
+
+.combat-key-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 8px 0 4px;
+  font-size: 11px;
+  color: var(--muted, #9a8b6a);
+  letter-spacing: 0.03em;
+}
+
+.combat-key-legend .kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border: 1px solid #6b5424;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  background: rgba(30, 24, 14, 0.9);
+  color: #e8d5a3;
+  font-family: monospace, ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.combat-buttons button .kbd,
+.combat-buttons .kbd {
+  display: inline-block;
+  min-width: 1.15em;
+  padding: 0 4px;
+  margin-left: 6px;
+  border: 1px solid rgba(138, 106, 47, 0.75);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #d4c08a;
+  font-family: monospace, ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+  opacity: 0.92;
+}
+
+.combat-buttons button:disabled .kbd {
+  opacity: 0.45;
+}
+
+.enemy-card .status-chip {
+  display: inline-block;
+  margin: 3px 4px 0 0;
+  padding: 1px 6px;
+  border: 1px solid #6b5424;
+  border-radius: 2px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e0c98a;
+  background: rgba(40, 30, 12, 0.75);
+}
+
+.enemy-card .status-chip.suppressed {
+  border-color: #7a5a22;
+  color: #f0d48a;
+  background: rgba(60, 42, 10, 0.85);
+}
+
+.enemy-card .status-chip.low-morale {
+  border-color: #6a3a2a;
+  color: #e8a090;
+  background: rgba(50, 22, 16, 0.85);
+}
+
+.enemy-card .status-chip.boss {
+  border-color: #8a3030;
+  color: #f0b0a0;
+}
+
+.combat-ammo-strip {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted, #9a8b6a);
+}
+
+.combat-ammo-strip strong {
+  color: var(--gold3, #d4b56a);
+}
+
+.combat-turn-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid #5a4820;
+  background: linear-gradient(90deg, rgba(40, 30, 12, 0.9), rgba(18, 14, 8, 0.85));
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #d8c48a;
+}
+
+.combat-turn-banner .turn-player {
+  color: #c8e0a8;
+  font-weight: 700;
+}
+
+.combat-turn-banner .turn-enemy {
+  color: #e0a090;
+  font-weight: 700;
+}
+
+/* Save toast refinement (shared with hotkeys.js inline styles as fallback) */
+#saveToast {
+  font-variant: small-caps;
+}
+
+#debugPanel button:hover {
+  filter: brightness(1.15);
+}

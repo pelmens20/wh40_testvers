@@ -1,0 +1,55 @@
+/* ============================================================
+   Release 16.1 — QoL & accessibility polish
+   ============================================================ */
+
+/* Subtle focus ring for keyboard navigation */
+button:focus-visible,
+[data-action]:focus-visible,
+[data-view]:focus-visible,
+[data-combat]:focus-visible {
+  outline: 2px solid rgba(212, 175, 95, 0.85);
+  outline-offset: 2px;
+}
+
+/* Save flash indicator */
+@keyframes archive-flash {
+  0%   { box-shadow: 0 0 0 0 rgba(196, 161, 106, 0.0); }
+  30%  { box-shadow: 0 0 0 3px rgba(196, 161, 106, 0.55); }
+  100% { box-shadow: 0 0 0 0 rgba(196, 161, 106, 0.0); }
+}
+
+body.archive-saved #app {
+  animation: archive-flash 0.7s ease-out;
+}
+
+/* Combat hotkey hint bar (subtle) */
+.combat-hotkey-hint {
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: #a8946a;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(174, 135, 77, 0.22);
+  border-radius: 2px;
+}
+
+.combat-hotkey-hint kbd {
+  display: inline-block;
+  min-width: 1.2em;
+  padding: 1px 5px;
+  margin: 0 1px;
+  font: 600 0.65rem/1.3 monospace;
+  color: #e2c58d;
+  background: rgba(40, 32, 24, 0.9);
+  border: 1px solid rgba(174, 135, 77, 0.4);
+  border-radius: 2px;
+}
+
+/* Slightly better touch targets on mobile */
+@media (max-width: 760px) {
+  .combat-actions button,
+  [data-combat] {
+    min-height: 40px;
+  }
+}

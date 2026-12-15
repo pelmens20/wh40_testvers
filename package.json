@@ -1,8 +1,8 @@
 {
   "name": "wh40k-solo-rpg",
-  "version": "2.11.1",
+  "version": "2.14.0",
   "private": true,
-  "description": "Warhammer 40,000 Solo RPG — local offline browser game",
+  "description": "Warhammer 40,000 Solo RPG \u2014 local offline browser game",
   "type": "module",
   "scripts": {
     "dev": "vite",

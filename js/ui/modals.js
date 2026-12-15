@@ -30,18 +30,25 @@ function openNewCampaign(){
 
           <div id="presetPanel">
             <div class="creation-hint">
-              Выбери оперативника из утверждённых досье. Профиль, служебная принадлежность и предыстория уже подготовлены.
+              Выбери оперативника из утверждённых досье. Для первого прохождения удобнее <strong>гвардеец</strong> — проще читать бой и приказы.
             </div>
             <div class="preset-grid">
               ${Object.entries(CHARACTER_PRESETS).map(([id, p]) => {
                 const cls = CLASSES[p.classId];
                 const presetArt = (typeof getAsset === "function" && getAsset("portraits", id)) || (typeof getAsset === "function" && getAsset("classes", p.classId));
-                return `<button class="preset-card" data-preset="${id}">
+                const newbie = p.classId === "guardsman";
+                const playHint = p.classId === "guardsman"
+                  ? "Новичкам: проще бой, товарищи и прямые приказы."
+                  : p.classId === "inquisitor"
+                    ? "Силён в допросах и досье; слабее в чистом огневом бою."
+                    : "Высокая боевая мощь; меньше гибкости в расследовании.";
+                return `<button class="preset-card ${newbie ? "preset-recommended" : ""}" data-preset="${id}">
                   <div class="preset-icon">${presetArt ? `<img class="preset-art" src="${esc(presetArt)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(p.icon)}</span>`}</div>
                   <div class="preset-main">
-                    <div class="preset-name">${esc(p.name)}</div>
+                    <div class="preset-name">${esc(p.name)}${newbie ? ' <span class="newbie-badge">РЕКОМЕНДУЕТСЯ НОВИЧКАМ</span>' : ""}</div>
                     <div class="preset-class">${esc(cls.name)} // ${esc(p.note)}</div>
                     <p>${esc(p.backstory)}</p>
+                    <p class="preset-playstyle">${esc(playHint)}</p>
                     <div class="mini">
                       ЗДОРОВЬЕ ${cls.hp} · ЗАЩИТА ${cls.ac} · СИЛА ${cls.stats.str} · ЛОВКОСТЬ ${cls.stats.dex} ·
                       ИНТЕЛЛЕКТ ${cls.stats.int} · ВОЛЯ ${cls.stats.wil}
@@ -61,10 +68,17 @@ function openNewCampaign(){
               ${CLASS_ORDER.map(id => {
                 const c = CLASSES[id];
                 const classArt = typeof getAsset === "function" ? getAsset("classes", id) : null;
-                return `<button class="class-card" data-class="${id}">
+                const newbie = id === "guardsman";
+                const playHint = id === "guardsman"
+                  ? "Новичкам: проще бой и приказы."
+                  : id === "inquisitor"
+                    ? "Допросы и анализ; осторожнее в лобовом бою."
+                    : "Ударная мощь; меньше гибкости вне боя.";
+                return `<button class="class-card ${newbie ? "preset-recommended" : ""}" data-class="${id}">
                   ${classArt ? `<img class="class-card-art" src="${esc(classArt)}" alt="" loading="lazy" decoding="async">` : ""}
-                  <h3>${c.icon} ${c.name}</h3>
+                  <h3>${c.icon} ${c.name}${newbie ? ' <span class="newbie-badge">НОВИЧКАМ</span>' : ""}</h3>
                   <p>${esc(c.description)}</p>
+                  <p class="preset-playstyle">${esc(playHint)}</p>
                   <div class="mini">
                     ЗДОРОВЬЕ ${c.hp} · ЗАЩИТА ${c.ac} · СИЛА ${c.stats.str} · ЛОВКОСТЬ ${c.stats.dex} ·
                     ИНТЕЛЛЕКТ ${c.stats.int} · ВОЛЯ ${c.stats.wil}

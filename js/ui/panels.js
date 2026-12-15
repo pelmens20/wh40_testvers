@@ -26,7 +26,7 @@ function renderSide(){
         </div>
         <div class="kpi" style="margin-top:12px">
           <div class="box"><div class="label">ЗАЩИТА</div><div class="value">${c.ac}</div></div>
-          <div class="box"><div class="label">СУДЬБА</div><div class="value">${"●".repeat(c.fate)}${"○".repeat(c.maxFate-c.fate)}</div></div>
+          <div class="box" data-tip="fate"><div class="label">СУДЬБА · ?</div><div class="value">${"●".repeat(c.fate)}${"○".repeat(c.maxFate-c.fate)}</div></div>
         </div>
         <div class="stat-grid">
           ${Object.keys(STAT_NAMES).map(k => `
@@ -117,8 +117,8 @@ function renderRight(){
     ${typeof renderCampaignDirectorPanel === "function" ? renderCampaignDirectorPanel() : ""}
 
     <div class="panel" style="margin-top:12px">
-      <div class="panel-head">
-        <span>ПОРЧА ВАРПА</span>
+      <div class="panel-head" data-tip="corruption">
+        <span>ПОРЧА ВАРПА · ?</span>
         <span>${corruption}/10</span>
       </div>
       <div class="panel-body">
@@ -144,7 +144,7 @@ function renderRight(){
       <div class="panel-body">
         <div class="list">
           <div class="list-item"><b>Пропавшие рабочие</b><p>Следы ведут к закрытому сектору.</p></div>
-          <div class="list-item"><b>Тревога</b><p>${GAME.world.heat}/10</p></div>
+          <div class="list-item" data-tip="heat"><b>Тревога · ?</b><p>${GAME.world.heat}/10</p></div>
           <div class="list-item"><b>Боеприпасы</b><p>${hasItem("Патроны") ? (c.inventory.find(i=>i.name==="Патроны").qty) : 0}</p></div>
         </div>
       </div>

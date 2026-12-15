@@ -65,7 +65,26 @@ function renderApp(){
   if(typeof bindDiceRoll === "function") bindDiceRoll();
 }
 
+let _renderAllScheduled = false;
+let _renderAllRunning = false;
+
 function renderAll(){
+  // Схлопываем частые вызовы (горячие клавиши / быстрые клики) в один кадр
+  if(_renderAllScheduled) return;
+  _renderAllScheduled = true;
+  requestAnimationFrame(() => {
+    _renderAllScheduled = false;
+    if(_renderAllRunning) return;
+    _renderAllRunning = true;
+    try {
+      renderAllNow();
+    } finally {
+      _renderAllRunning = false;
+    }
+  });
+}
+
+function renderAllNow(){
   // Сохраняем позицию скролла всех трёх колонок
   const sideEl = document.querySelector(".side");
   const mainEl = document.querySelector(".main");
@@ -404,7 +423,15 @@ function renderCombat(){
         <span>РАУНД ${co.round} · ${WEAPON_CATEGORIES[co.weaponSlot]}</span>
       </div>
       <div class="panel-body">
-        <div class="combat-command-strip"><span class="combat-live-indicator">БОЕВОЙ КАНАЛ АКТИВЕН</span><span>ПРОТИВНИКОВ: ${co.enemies.filter(e => e.hp > 0).length}</span><span>ПОЗИЦИЯ: ${co.inCover ? 'УКРЫТИЕ' : co.defending ? 'ОБОРОНА' : 'ОТКРЫТАЯ'}</span><span>ТАКТИКА: ${co.aimed ? 'ПРИЦЕЛИВАНИЕ' : 'СТАНДАРТНАЯ'}</span></div>${typeof getFrontierCondition === "function" ? (()=>{const fc=getFrontierCondition();return `<div class="frontier-combat-condition"><b>${fc.icon} УСЛОВИЯ ПОЛЯ БОЯ: ${esc(fc.name.toUpperCase())}</b><span>${esc(fc.desc)}${co.weaponSlot === "ranged" && fc.ranged<0 ? ` · Стрельба: ${fc.ranged}` : ""}</span></div>`})() : ""}
+        <div class="combat-turn-banner">
+          <span class="${co.turn === "player" ? "turn-player" : "turn-enemy"}">${co.turn === "player" ? "ХОД ОПЕРАТИВНИКА" : "ХОД ПРОТИВНИКА"}</span>
+          <span>РАУНД ${co.round}</span>
+          <span>ЖИВЫХ: ${co.enemies.filter(e => e.hp > 0).length}/${co.enemies.length}</span>
+          <span>ПОЗИЦИЯ: ${co.inCover ? "УКРЫТИЕ" : co.defending ? "ОБОРОНА" : "ОТКРЫТАЯ"}</span>
+          <span>ТАКТИКА: ${co.aimed ? "ПРИЦЕЛИВАНИЕ" : "СТАНДАРТНАЯ"}</span>
+        </div>
+        <div class="combat-command-strip"><span class="combat-live-indicator">БОЕВОЙ КАНАЛ АКТИВЕН</span><span>ОРУЖИЕ: ${WEAPON_CATEGORIES[co.weaponSlot]}</span></div>
+        ${typeof getFrontierCondition === "function" ? (()=>{const fc=getFrontierCondition();return `<div class="frontier-combat-condition"><b>${fc.icon} УСЛОВИЯ ПОЛЯ БОЯ: ${esc(fc.name.toUpperCase())}</b><span>${esc(fc.desc)}${co.weaponSlot === "ranged" && fc.ranged<0 ? ` · Стрельба: ${fc.ranged}` : ""}</span></div>`})() : ""}
         <div class="combat-player">
           <div class="combat-header">
             ${renderClassIcon(c.classId, c.icon, 48)}
@@ -416,6 +443,13 @@ function renderCombat(){
             РЕЖИМ: <strong style="color:var(--gold3)">${WEAPON_CATEGORIES[co.weaponSlot]}</strong>
             ${w ? ` · ${w.name || c.weapon}` : ""}
           </div>
+          ${(() => {
+            const ranged = typeof getCurrentWeapon === "function" ? getCurrentWeapon("ranged") : null;
+            const ammoType = ranged?.ammoType;
+            const ammo = ammoType ? (c.ammo?.[ammoType] || 0) : null;
+            if(ammo === null) return "";
+            return `<div class="combat-ammo-strip">БОЕЗАПАС (${esc(ammoType)}): <strong>${ammo}</strong></div>`;
+          })()}
         </div>
 
         <div class="combat-enemies">
@@ -423,6 +457,10 @@ function renderCombat(){
             const dead = e.hp <= 0;
             const blurred = !e.identified && !e.nameRevealed;
             const active = i === co.targetIndex;
+            const chips = [];
+            if(!dead && Number(e.suppressedRounds) > 0) chips.push(`<span class="status-chip suppressed">ПОДАВЛЕН</span>`);
+            if(!dead && e.identified && Number.isFinite(e.morale) && e.morale <= 55) chips.push(`<span class="status-chip low-morale">${e.morale<=25?"НАДЛОМЛЕН":"КОЛЕБЛЕТСЯ"}</span>`);
+            if(!dead && e.boss) chips.push(`<span class="status-chip boss">БОСС</span>`);
             return `
               <div class="enemy-card ${dead ? "dead" : ""} ${active ? "active" : ""}" data-target="${i}" role="button" tabindex="${dead ? '-1' : '0'}" aria-pressed="${active ? 'true' : 'false'}" aria-label="${dead ? 'Противник устранён' : `Выбрать цель ${i+1}: ${blurred ? 'неизвестная угроза' : esc(e.name)}`}">
                 <div class="combat-header">
@@ -440,6 +478,7 @@ function renderCombat(){
                   <div style="margin-top:6px;font-size:11px">
                     ЗАЩИТА: <strong>${e.identified ? e.ac : "???"}</strong>
                   </div>
+                  ${chips.length ? `<div style="margin-top:6px">${chips.join("")}</div>` : ""}
                   ${e.identified && e.weaknesses.length ? `
                     <div style="margin-top:6px;font-size:11px;color:#93c78f">
                       Слабости: ${e.weaknesses.join(", ")}
@@ -453,14 +492,25 @@ function renderCombat(){
           }).join("")}
         </div>
 
+        <div class="combat-key-legend" aria-label="Горячие клавиши боя">
+          <span><span class="kbd">1</span>атака</span>
+          <span><span class="kbd">2</span>защита</span>
+          <span><span class="kbd">3</span>укрытие</span>
+          <span><span class="kbd">4</span>прицел</span>
+          <span><span class="kbd">5</span>подавление</span>
+          <span><span class="kbd">6</span>медикамент</span>
+          <span><span class="kbd">7</span>отход</span>
+          <span><span class="kbd">Tab</span>цель</span>
+          <span><span class="kbd">Q</span>/<span class="kbd">E</span>/<span class="kbd">G</span>оружие</span>
+        </div>
         <div class="combat-buttons">
-  <button class="danger-btn"    data-combat="attack">${co.weaponSlot === "ranged" && hasCondition("Перегрев") && c.weapon === "Плазмаган" ? "ОХЛАДИТЬ ПЛАЗМАГАН" : co.weaponSlot === "ranged" && hasCondition("Заклинивание") ? "УСТРАНИТЬ ЗАКЛИНИВАНИЕ" : "АТАКОВАТЬ"}</button>
+  <button class="danger-btn"    data-combat="attack">${co.weaponSlot === "ranged" && hasCondition("Перегрев") && c.weapon === "Плазмаган" ? "ОХЛАДИТЬ ПЛАЗМАГАН" : co.weaponSlot === "ranged" && hasCondition("Заклинивание") ? "УСТРАНИТЬ ЗАКЛИНИВАНИЕ" : "АТАКОВАТЬ"}<span class="kbd">1</span></button>
   <button class="secondary-btn" data-combat="analyze">ИЗУЧИТЬ</button>
-  <button class="secondary-btn" data-combat="aim">ПРИЦЕЛИТЬСЯ</button>
-  <button class="secondary-btn" data-combat="cover">ЗАНЯТЬ УКРЫТИЕ</button>
-  <button class="secondary-btn" data-combat="suppress" ${co.weaponSlot !== "ranged" || !(c.ammo?.[getCurrentWeapon("ranged")?.ammoType] > 0) ? "disabled" : ""}>ПОДАВИТЬ ОГНЁМ</button>
-  <button class="secondary-btn" data-combat="defend">ЗАЩИЩАТЬСЯ</button>
-  <button class="secondary-btn" data-combat="flee">ОТСТУПИТЬ</button>
+  <button class="secondary-btn" data-combat="aim">ПРИЦЕЛИТЬСЯ<span class="kbd">4</span></button>
+  <button class="secondary-btn" data-combat="cover">ЗАНЯТЬ УКРЫТИЕ<span class="kbd">3</span></button>
+  <button class="secondary-btn" data-combat="suppress" ${co.weaponSlot !== "ranged" || !(c.ammo?.[getCurrentWeapon("ranged")?.ammoType] > 0) ? "disabled" : ""}>ПОДАВИТЬ ОГНЁМ<span class="kbd">5</span></button>
+  <button class="secondary-btn" data-combat="defend">ЗАЩИЩАТЬСЯ<span class="kbd">2</span></button>
+  <button class="secondary-btn" data-combat="flee">ОТСТУПИТЬ<span class="kbd">7</span></button>
 </div>
 <div class="frontier-tactical-block">
   <div class="frontier-tactical-label">ЗОНА ПРИЦЕЛИВАНИЯ · ${esc((FRONTIER_HIT_ZONES[co.targetZone||"torso"]||FRONTIER_HIT_ZONES.torso).label.toUpperCase())}</div>
@@ -480,11 +530,12 @@ function renderCombat(){
 </button>
   <button class="secondary-btn" data-combat="med"
     ${hasItem("Медикамент") ? "" : "disabled"}>
-    ЛЕЧИТЬСЯ (Медикамент ×${(GAME.character.inventory.find(i=>i.name==="Медикамент")||{}).qty||0})
+    ЛЕЧИТЬСЯ (Медикамент ×${(GAME.character.inventory.find(i=>i.name==="Медикамент")||{}).qty||0})<span class="kbd">6</span>
   </button>
   
-  <button class="secondary-btn ${co.weaponSlot === "ranged" ? "slot-active" : ""}" data-slot="ranged">СТРЕЛКОВОЕ</button>
-  <button class="secondary-btn ${co.weaponSlot === "melee"  ? "slot-active" : ""}" data-slot="melee">БЛИЖНИЙ БОЙ</button>    <button class="secondary-btn ${co.weaponSlot === "grenade" ? "slot-active" : ""}" data-slot="grenade">ГРАНАТЫ</button>
+  <button class="secondary-btn ${co.weaponSlot === "ranged" ? "slot-active" : ""}" data-slot="ranged">СТРЕЛКОВОЕ<span class="kbd">E</span></button>
+  <button class="secondary-btn ${co.weaponSlot === "melee"  ? "slot-active" : ""}" data-slot="melee">БЛИЖНИЙ БОЙ<span class="kbd">Q</span></button>
+  <button class="secondary-btn ${co.weaponSlot === "grenade" ? "slot-active" : ""}" data-slot="grenade">ГРАНАТЫ<span class="kbd">G</span></button>
 </div>
 
         ${activesHtml}
